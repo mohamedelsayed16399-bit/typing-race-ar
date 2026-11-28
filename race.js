@@ -101,6 +101,7 @@
       startAt: 0,
       endAt: 0,
       samples: [],
+      keyErrors: {},
       done: false,
       ghost: cfg.mode === "ghost" || App.D.settings.ghost ? ghost : (cfg.forceGhost ? ghost : null),
       ghostWin: false,
@@ -248,6 +249,16 @@
     caret.style.left = (x - 1) + "px";
     caret.style.top = (rect.top - boxRect.top + 2) + "px";
     caret.classList.add("on");
+    scrollTextIntoView(box, rect, boxRect);
+  }
+
+  function scrollTextIntoView(box, rect, boxRect) {
+    if (box.scrollHeight <= box.clientHeight + 2) return;
+    var top = rect.top - boxRect.top;
+    var h = box.clientHeight;
+    var minY = h * 0.18, maxY = h * 0.62;
+    if (top < minY) box.scrollTop += top - minY;
+    else if (top > maxY) box.scrollTop += top - maxY;
   }
 
   /* ---------- لوحة المفاتيح ---------- */
@@ -286,7 +297,7 @@
     for (var i = 0; i < keys.length; i++) keys[i].classList.remove("next");
     if (!R || R.done || R.pos >= R.chars.length) return;
     var ch = R.target[R.pos];
-    var target = ch === " " ? "مسافة" : ch;
+    var target = ch === " " ? "مسافة" : App.normChar(ch);
     for (var j = 0; j < keys.length; j++) {
       if (keys[j].textContent === target) { keys[j].classList.add("next"); break; }
     }
@@ -324,6 +335,8 @@
           if (R.combo > R.maxCombo) R.maxCombo = R.combo;
         } else {
           R.errors++; R.combo = 0; hadError = true;
+          var exp = R.target[i];
+          if (exp && exp !== " ") R.keyErrors[exp] = (R.keyErrors[exp] || 0) + 1;
         }
       }
       if (hadError) App.audio.err(); else App.audio.click();
@@ -423,6 +436,10 @@
     s.totalChars += run.chars;
     s.keystrokes += race.keystrokes;
     s.errors += race.errors;
+    s.keyErrors = s.keyErrors || {};
+    Object.keys(race.keyErrors || {}).forEach(function (k) {
+      s.keyErrors[k] = (s.keyErrors[k] || 0) + race.keyErrors[k];
+    });
     if (run.wpm > s.bestWpm) s.bestWpm = run.wpm;
     if (run.acc > s.bestAcc) s.bestAcc = run.acc;
     D.history = (D.history || []).concat([{
@@ -537,6 +554,7 @@
       if (r.mode === "lesson") App.startLesson(r.lessonId);
       else if (r.mode === "daily") App.startDaily();
       else if (r.mode === "ghost") App.startGhostRace(r.key);
+      else if (r.mode === "drill") App.startRace({ mode: "drill", title: r.title, text: r.text, key: r.key });
       else App.startRace({ mode: "quick", title: r.title, text: r.text, key: r.key });
     });
 
@@ -629,6 +647,41 @@
       if (App.currentView() === "race" && (e.key === "Escape")) {
         R = null; cancelAnimationFrame(raf); clearCd(); App.nav("home");
       }
+    });
+  };
+
+  App.startWeakDrill = function () {
+    var D = App.D;
+    var ke = (D.stats.keyErrors || {});
+    var letters = Object.keys(ke).sort(function (a, b) { return ke[b] - ke[a]; }).slice(0, 5);
+    if (!letters.length) return App.startQuick("medium");
+    var pool = [], seen = {};
+    (window.CONTENT.units || []).forEach(function (u) {
+      u.lessons.forEach(function (l) {
+        (l.text || "").split(/\s+/).forEach(function (w) {
+          if (w.length > 2 && !seen[w] && letters.some(function (ch) { return w.indexOf(ch) >= 0; })) {
+            seen[w] = 1; pool.push(w);
+          }
+        });
+      });
+    });
+    if (pool.length < 8) {
+      pool = pool.concat(letters.map(function (ch) { return ch + " " + ch + ch; }));
+    }
+    var rnd = App.rng((Date.now() / 1000) | 0);
+    var picked = [], used = {};
+    var guard = 0;
+    while (picked.length < Math.min(14, pool.length) && guard++ < 400) {
+      var i = Math.floor(rnd() * pool.length);
+      if (used[i]) continue;
+      used[i] = 1; picked.push(pool[i]);
+    }
+    var text = picked.join(" ");
+    App.startRace({
+      mode: "drill",
+      title: "تدريب على حروفي: " + letters.join(" "),
+      text: text,
+      key: "drill:" + App.hash(text)
     });
   };
 

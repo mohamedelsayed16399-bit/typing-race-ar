@@ -237,6 +237,19 @@
         a.icon + "<small>" + a.title + "</small></div>";
     }).join("");
 
+    var ke = (D.stats.keyErrors || {});
+    var letters = Object.keys(ke).filter(function (k) { return ke[k] > 0; })
+      .sort(function (a, b) { return ke[b] - ke[a]; }).slice(0, 6);
+    var wc = $("#weakCard");
+    if (letters.length >= 2) {
+      wc.hidden = false;
+      $("#weakLetters").innerHTML = letters.map(function (ch) {
+        return '<div class="weak-l">' + ch + "<small>" + App.toAr(ke[ch]) + "</small></div>";
+      }).join("");
+    } else {
+      wc.hidden = true;
+    }
+
     App.drawChart();
   };
 
@@ -395,6 +408,8 @@
         }
       });
     });
+    var wb = $("#btnWeakDrill");
+    if (wb) wb.addEventListener("click", function () { App.startWeakDrill(); });
     $("#btnSound").addEventListener("click", function () {
       App.D.settings.sound = !App.D.settings.sound;
       App.save(); App.applySettings();
