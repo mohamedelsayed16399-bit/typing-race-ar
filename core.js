@@ -17,7 +17,7 @@
     var s = Math.max(0, Math.round(ms / 1000));
     var m = Math.floor(s / 60);
     var r = s % 60;
-    return App.toAr(m) + ":" + (r < 10 ? "٠" : "") + App.toAr(r);
+    return App.toAr(m) + ":" + (r < 10 ? "0" : "") + App.toAr(r);
   };
   App.todayKey = function (d) {
     var x = d ? new Date(d) : new Date();

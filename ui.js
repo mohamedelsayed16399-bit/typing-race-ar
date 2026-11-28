@@ -212,7 +212,7 @@
     var totalMin = Math.round(s.totalMs / 60000);
     var items = [
       { v: App.toAr(Math.round(s.bestWpm)), l: "أفضل سرعة" },
-      { v: App.toAr(Math.round(avg)), l: "متوسط آخر ١٠" },
+      { v: App.toAr(Math.round(avg)), l: "متوسط آخر 10" },
       { v: App.toAr(Math.round(s.bestAcc)) + "%", l: "أفضل دقة" },
       { v: App.toAr(acc) + "%", l: "الدقة العامة" },
       { v: App.toAr(s.finished), l: "سباق مكتمل" },

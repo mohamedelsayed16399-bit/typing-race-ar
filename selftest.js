@@ -1,0 +1,150 @@
+/* ===== سباق الكتابة — اختبار آلي ومعاينات (?selftest=1 / ?demo=...) ===== */
+(function () {
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  if (!q.has("selftest") && !q.has("demo")) return;
+
+  var App = window.App;
+  var results = [];
+  function ok(name, cond, info) { results.push({ name: name, pass: !!cond, info: info || "" }); }
+
+  function dumpDebug() {
+    setTimeout(function () {
+      var ids = ["countdown", "modal", "typeText", "typeWrap", "view-race", "view-home", "view-lessons", "view-stats", "app", "main"];
+      var out = {};
+      ids.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) { out[id] = "missing"; return; }
+        var cs = getComputedStyle(el);
+        out[id] = { hidden: el.hidden, display: cs.display, opacity: cs.opacity, pos: cs.position, z: cs.zIndex };
+      });
+      var d = document.createElement("div"); d.id = "dbg";
+      d.textContent = "DBG " + JSON.stringify(out);
+      document.body.appendChild(d);
+    }, 1500);
+  }
+
+  function run() {
+    try {
+      var $ = App.$;
+      ok("views exist", !!$("#view-home") && !!$("#view-race") && !!$("#view-result"));
+      ok("home rendered", ($("#homeRaces").textContent || "").length > 0);
+
+      App.startQuick("easy");
+      var R = App.__race();
+      ok("race started", !!R && R.target.length > 5, R && R.target.length);
+      ok("words rendered", App.$$("#typeText .w").length > 1, App.$$("#typeText .w").length);
+      ok("caret visible", $("#caret").classList.contains("on"));
+
+      var part = R.target.slice(0, Math.min(8, R.target.length - 1));
+      App.__type(part);
+      ok("partial typed", App.__race().pos === part.length, App.__race().pos);
+      ok("progress text", $("#rsProg").textContent.length > 0, $("#rsProg").textContent);
+
+      App.__type(part + "ز");
+      var errsAfter = App.__race().errors;
+      App.__type(part);
+      ok("error counted", errsAfter > 0, errsAfter);
+
+      App.__type(R.target);
+      ok("result shown", $("#view-result").classList.contains("active"));
+      var run1 = App.lastRun;
+      ok("wpm computed", !!run1 && run1.wpm > 0, run1 && run1.wpm);
+      ok("accuracy high", !!run1 && run1.acc >= 90, run1 && run1.acc);
+      ok("stats saved", App.D.stats.finished >= 1, App.D.stats.finished);
+      ok("ghost saved", !!App.D.ghosts[run1.key]);
+      ok("history saved", (App.D.history || []).length >= 1);
+
+      App.startLesson("u1l1");
+      var r2 = App.__race();
+      ok("lesson loaded", !!r2 && r2.mode === "lesson", r2 && r2.mode);
+      App.__type(r2.target);
+      ok("lesson stars", !!(App.D.lessons["u1l1"] && App.D.lessons["u1l1"].stars > 0),
+        App.D.lessons["u1l1"] && App.D.lessons["u1l1"].stars);
+      ok("next lesson unlocked", App.lessonUnlocked(1) === true);
+
+      App.startDaily();
+      var r3 = App.__race();
+      ok("daily loaded", !!r3 && r3.mode === "daily");
+      App.__type(r3.target);
+      ok("daily streak", App.D.daily.streak === 1, App.D.daily.streak);
+      ok("daily last date", App.D.daily.last === App.todayKey(), App.D.daily.last);
+
+      var keys = Object.keys(App.D.ghosts);
+      if (keys.length) {
+        App.startGhostRace(keys[0]);
+        var r4 = App.__race();
+        ok("ghost race loaded", !!r4 && r4.mode === "ghost" && !!r4.ghost);
+        App.__type(r4.target);
+        ok("ghost race finished", !!App.lastRun);
+      } else {
+        ok("ghost race loaded", false, "no ghosts");
+      }
+
+      ["home", "lessons", "ghosts", "stats", "settings"].forEach(function (v) {
+        App.nav(v);
+        var el = $("#view-" + v);
+        ok("render " + v, el && el.classList.contains("active") && el.innerHTML.length > 50);
+      });
+      App.nav("stats");
+      ok("badges rendered", App.$$("#badgeGrid .badge").length > 5, App.$$("#badgeGrid .badge").length);
+      ok("chart drawn", !!$("#progressChart").width);
+
+      var url = App.drawShareCard(App.lastRun || { wpm: 42, acc: 98, ms: 30000, chars: 120, title: "سباق سريع" });
+      ok("share card", !!url && url.length > 5000, url ? url.length : 0);
+
+      App.nav("home");
+      ok("no horizontal overflow", document.documentElement.scrollWidth <= window.innerWidth + 1,
+        document.documentElement.scrollWidth + ">" + window.innerWidth);
+
+      App.nav("settings");
+      $("#setLight").checked = true;
+      $("#setLight").dispatchEvent(new Event("change"));
+      ok("light theme", document.documentElement.getAttribute("data-theme") === "light");
+      $("#setLight").checked = false;
+      $("#setLight").dispatchEvent(new Event("change"));
+
+      ok("achievements", Object.keys(App.D.achievements).length >= 1, Object.keys(App.D.achievements).length);
+    } catch (e) {
+      results.push({ name: "EXCEPTION", pass: false, info: e && (e.message + " @ " + (e.stack || "").split("\n")[1]) });
+    }
+
+    var passed = results.filter(function (r) { return r.pass; }).length;
+    var failed = results.filter(function (r) { return !r.pass; });
+    var div = document.createElement("div");
+    div.id = "selftest";
+    div.textContent = "SELFTEST " + passed + "/" + results.length + " " + JSON.stringify(failed);
+    document.body.appendChild(div);
+    document.title = "SELFTEST " + passed + "/" + results.length;
+  }
+
+  function demo() {
+    var what = q.get("demo");
+    if (q.get("light") === "1") { App.D.settings.light = true; App.applySettings(); }
+    if (what === "race") {
+      App.startQuick("medium");
+      var R = App.__race();
+      document.getElementById("countdown").hidden = true;
+      App.__type(R.target.slice(0, Math.round(R.target.length * 0.42)));
+      App.__race().startAt = performance.now() - 21000;
+    } else if (what === "result") {
+      App.startQuick("medium");
+      var r = App.__race();
+      document.getElementById("countdown").hidden = true;
+      App.__race().startAt = performance.now() - 52000;
+      App.__type(r.target);
+      if (q.get("share") === "1") document.getElementById("btnShare").click();
+    } else if (what === "lesson") {
+      App.startLesson("u2l2");
+      var r2 = App.__race();
+      document.getElementById("countdown").hidden = true;
+      App.__type(r2.target.slice(0, Math.round(r2.target.length * 0.55)));
+    } else {
+      App.nav(what || "home");
+    }
+    if (q.has("dbg")) dumpDebug();
+  }
+
+  if (q.has("selftest")) setTimeout(run, 400);
+  else setTimeout(demo, 500);
+})();
