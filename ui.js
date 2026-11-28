@@ -1,0 +1,410 @@
+/* ===== سباق الكتابة — الواجهات ===== */
+(function () {
+  "use strict";
+  var App = window.App;
+  var $ = App.$, $$ = App.$$;
+  var D;
+
+  var SVG_SOUND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9.8h3L11 6.4v11.2l-3.8-3.4h-3z"/><path d="M15 9.2a4 4 0 0 1 0 5.6"/><path d="M17.6 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>';
+  var SVG_MUTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9.8h3L11 6.4v11.2l-3.8-3.4h-3z"/><path d="M15.4 9.6l4.4 4.8M19.8 9.6l-4.4 4.8"/></svg>';
+
+  var VIEWS = ["home", "lessons", "ghosts", "stats", "settings", "race", "result"];
+  var current = "home";
+
+  App.nav = function (view) {
+    if (VIEWS.indexOf(view) < 0) view = "home";
+    current = view;
+    VIEWS.forEach(function (v) {
+      var el = $("#view-" + v);
+      if (el) el.classList.toggle("active", v === view);
+    });
+    document.body.classList.toggle("in-race", view === "race");
+    $$(".tab").forEach(function (t) {
+      t.classList.toggle("active", t.getAttribute("data-go") === view);
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (view === "home") App.renderHome();
+    if (view === "lessons") App.renderLessons();
+    if (view === "ghosts") App.renderGhosts();
+    if (view === "stats") App.renderStats();
+    if (view === "settings") App.renderSettings();
+    if (view === "race" && App.onRaceView) App.onRaceView();
+  };
+  App.currentView = function () { return current; };
+
+  /* ---------- الرئيسية ---------- */
+  App.renderHome = function () {
+    D = App.D;
+    var name = (D.profile.name || "").trim();
+    $("#greetTitle").textContent = name ? "أهلًا " + name + " 👋" : "أهلًا بك في سباق الكتابة";
+    var lvl = App.level();
+    $("#greetSub").innerHTML = "المستوى " + App.toAr(lvl) + " — اكتب أسرع، أخطئ أقل، وتدرّب كل يوم.";
+    $("#homeBest").textContent = App.toAr(Math.round(D.stats.bestWpm));
+    $("#homeAcc").textContent = App.toAr(Math.round(D.stats.bestAcc)) + "%";
+    $("#homeRaces").textContent = App.toAr(D.stats.finished);
+    $("#streakVal").textContent = App.toAr(D.daily.streak);
+    $("#dsStreak").textContent = App.toAr(D.daily.streak);
+
+    var doneToday = D.daily.last === App.todayKey();
+    $("#dailyDesc").textContent = doneToday ? "أكملت تحدي اليوم ✓ — عد غدًا" : "نص واحد لكل الناس اليوم";
+    $("#dsSub").textContent = doneToday
+      ? "أكملت تحديك اليوم. حافظ على السلسلة غدًا."
+      : "أكمل تحدي اليوم لتحافظ على السلسلة";
+
+    // أيام الأسبوع
+    var days = ["أحد", "اثن", "ثلا", "أرب", "خمي", "جمع", "سبت"];
+    var box = $("#dsDays");
+    box.innerHTML = "";
+    var today = new Date();
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(today.getTime() - i * 86400000);
+      var k = App.todayKey(d);
+      var el = document.createElement("div");
+      el.className = "ds-day" + (D.daily.history[k] ? " on" : "");
+      el.textContent = days[d.getDay()];
+      el.title = k;
+      box.appendChild(el);
+    }
+
+    // الدرس التالي
+    var next = App.nextLesson();
+    var cc = $("#continueCard");
+    if (next) {
+      cc.hidden = false;
+      var unit = App.unitOf(next.id);
+      $("#ccTitle").textContent = (unit ? unit.title.split(":")[0] + " — " : "") + next.title;
+      $("#ccBtn").onclick = function () { App.startLesson(next.id); };
+      $("#lessonDesc").textContent = "الدرس التالي: " + next.title;
+    } else {
+      cc.hidden = true;
+      $("#lessonDesc").textContent = "أتممت كل الدروس — أعد أي درس";
+    }
+
+    var tipIdx = Math.floor(Date.now() / 86400000) % window.CONTENT.tips.length;
+    $("#tipText").textContent = window.CONTENT.tips[tipIdx];
+
+    var gCount = Object.keys(D.ghosts).length;
+    $("#ghostDesc").textContent = gCount ? App.toAr(gCount) + " شبح جاهز للتسابق" : "تسابق مع أفضل نتائجك";
+    $("#soundIcon").innerHTML = D.settings.sound ? SVG_SOUND : SVG_MUTE;
+  };
+
+  App.allLessons = function () {
+    var out = [];
+    (window.CONTENT.units || []).forEach(function (u, ui) {
+      u.lessons.forEach(function (l, li) { out.push({ lesson: l, unit: u, ui: ui, li: li }); });
+    });
+    return out;
+  };
+
+  App.unitOf = function (id) {
+    var found = null;
+    (window.CONTENT.units || []).forEach(function (u) {
+      if (u.lessons.some(function (l) { return l.id === id; })) found = u;
+    });
+    return found;
+  };
+
+  App.lessonUnlocked = function (idx) {
+    if (idx === 0) return true;
+    var all = App.allLessons();
+    var prev = all[idx - 1];
+    return !!(D.lessons[prev.lesson.id] && D.lessons[prev.lesson.id].stars > 0);
+  };
+
+  App.nextLesson = function () {
+    var all = App.allLessons();
+    for (var i = 0; i < all.length; i++) {
+      if (!D.lessons[all[i].lesson.id] || !D.lessons[all[i].lesson.id].stars) {
+        if (App.lessonUnlocked(i)) return all[i].lesson;
+      }
+    }
+    return null;
+  };
+
+  /* ---------- الدروس ---------- */
+  App.renderLessons = function () {
+    D = App.D;
+    var wrap = $("#unitsList");
+    wrap.innerHTML = "";
+    var flat = App.allLessons();
+    var idx = 0;
+    window.CONTENT.units.forEach(function (unit) {
+      var u = document.createElement("div");
+      u.className = "unit";
+      var head = document.createElement("div");
+      head.className = "unit-head";
+      head.innerHTML = "<h3>" + unit.title + "</h3><span>" + unit.subtitle + "</span>";
+      u.appendChild(head);
+
+      unit.lessons.forEach(function (l) {
+        var i = idx++;
+        var unlocked = App.lessonUnlocked(i);
+        var rec = D.lessons[l.id] || { stars: 0, bestWpm: 0, bestAcc: 0 };
+        var b = document.createElement("button");
+        b.className = "lesson" + (unlocked ? "" : " locked");
+        var starsHtml = [1, 2, 3].map(function (n) {
+          return '<span class="s' + (rec.stars >= n ? " on" : "") + '">★</span>';
+        }).join("");
+        b.innerHTML =
+          '<div class="l-ico">' + (unlocked ? (rec.stars ? "✓" : App.toAr(i + 1)) : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>') + "</div>" +
+          '<div class="l-body"><div class="l-title">' + l.title + "</div>" +
+          '<div class="l-desc">' + l.desc + "</div>" +
+          (rec.bestWpm ? '<div class="l-best">أفضل سرعة: ' + App.toAr(Math.round(rec.bestWpm)) + " كلمة/د</div>" : "") +
+          "</div>" +
+          '<div class="l-stars">' + starsHtml + "</div>";
+        b.onclick = function () {
+          if (!unlocked) { App.toast("أكمل الدرس السابق أولًا", "🔒"); return; }
+          App.startLesson(l.id);
+        };
+        u.appendChild(b);
+      });
+      wrap.appendChild(u);
+    });
+  };
+
+  App.startLesson = function (id) {
+    var all = App.allLessons();
+    var item = all.find(function (x) { return x.lesson.id === id; });
+    if (!item) return;
+    App.startRace({
+      mode: "lesson",
+      title: item.lesson.title,
+      text: item.lesson.text,
+      key: "lesson:" + id,
+      lessonId: id,
+      target: item.lesson.target
+    });
+  };
+
+  /* ---------- الأشباح ---------- */
+  App.renderGhosts = function () {
+    D = App.D;
+    var list = $("#ghostList");
+    var keys = Object.keys(D.ghosts);
+    list.innerHTML = "";
+    if (!keys.length) {
+      list.innerHTML = '<div class="empty"><span class="e-ico">👻</span>لا يوجد شبح بعد.<br>أكمل أي سباق ليصبح لديك شبح تسابق معه.</div>';
+      return;
+    }
+    keys.sort(function (a, b) { return (D.ghosts[b].date || 0) - (D.ghosts[a].date || 0); });
+    keys.forEach(function (k) {
+      var g = D.ghosts[k];
+      var item = document.createElement("button");
+      item.className = "ghost-item";
+      item.innerHTML =
+        '<div class="gi-ico">👻</div>' +
+        '<div class="gi-body"><div class="gi-title">' + (g.title || "سباق") + "</div>" +
+        '<div class="gi-sub">' + (g.text || "").slice(0, 46) + (g.text && g.text.length > 46 ? "…" : "") + "</div></div>" +
+        '<div class="gi-wpm">' + App.toAr(Math.round(g.wpm)) + "<small>كلمة/د</small></div>";
+      item.onclick = function () { App.startGhostRace(k); };
+      list.appendChild(item);
+    });
+  };
+
+  /* ---------- الإحصائيات ---------- */
+  App.renderStats = function () {
+    D = App.D;
+    var s = D.stats;
+    var avg = s.finished ? (D.history && D.history.length
+      ? D.history.slice(-10).reduce(function (a, r) { return a + r.wpm; }, 0) / Math.min(10, D.history.length)
+      : 0) : 0;
+    var acc = s.keystrokes ? Math.round((1 - s.errors / s.keystrokes) * 100) : 0;
+    var totalMin = Math.round(s.totalMs / 60000);
+    var items = [
+      { v: App.toAr(Math.round(s.bestWpm)), l: "أفضل سرعة" },
+      { v: App.toAr(Math.round(avg)), l: "متوسط آخر ١٠" },
+      { v: App.toAr(Math.round(s.bestAcc)) + "%", l: "أفضل دقة" },
+      { v: App.toAr(acc) + "%", l: "الدقة العامة" },
+      { v: App.toAr(s.finished), l: "سباق مكتمل" },
+      { v: App.toAr(s.totalChars), l: "حرف مكتوب" },
+      { v: App.toAr(totalMin), l: "دقيقة تدريب" },
+      { v: App.toAr(D.daily.streak), l: "سلسلة الأيام" }
+    ];
+    $("#statsGrid").innerHTML = items.map(function (i) {
+      return '<div class="stat-box"><b>' + i.v + "</b><span>" + i.l + "</span></div>";
+    }).join("");
+
+    var best = (D.history || []).slice().sort(function (a, b) { return b.wpm - a.wpm; }).slice(0, 5);
+    $("#bestList").innerHTML = best.length
+      ? best.map(function (r) {
+          return '<div class="best-row"><span>' + (r.title || "سباق") + "</span><b>" +
+            App.toAr(Math.round(r.wpm)) + " كلمة/د · " + App.toAr(Math.round(r.acc)) + "%</b></div>";
+        }).join("")
+      : '<div class="empty" style="padding:18px">لا نتائج بعد. ابدأ أول سباق.</div>';
+
+    $("#badgeGrid").innerHTML = (window.ACHIEVEMENTS || []).map(function (a) {
+      return '<div class="badge' + (D.achievements[a.id] ? " on" : "") + '" title="' + a.desc + '">' +
+        a.icon + "<small>" + a.title + "</small></div>";
+    }).join("");
+
+    App.drawChart();
+  };
+
+  App.drawChart = function () {
+    var cv = $("#progressChart");
+    if (!cv) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var w = cv.clientWidth || 300, h = 180;
+    cv.width = w * dpr; cv.height = h * dpr;
+    var c = cv.getContext("2d");
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, w, h);
+    var data = (App.D.history || []).slice(-20);
+    if (data.length < 2) {
+      c.fillStyle = "rgba(148,163,189,.8)";
+      c.font = "600 13px Cairo, Tahoma, sans-serif";
+      c.textAlign = "center";
+      c.fillText("تحتاج سباقين على الأقل لرؤية التطور", w / 2, h / 2);
+      return;
+    }
+    var max = Math.max.apply(null, data.map(function (r) { return r.wpm; })) * 1.15;
+    var min = Math.min.apply(null, data.map(function (r) { return r.wpm; })) * 0.8;
+    if (max - min < 5) max = min + 5;
+    var pad = 8;
+    var x = function (i) { return pad + (i / (data.length - 1)) * (w - pad * 2); };
+    var y = function (v) { return h - pad - ((v - min) / (max - min)) * (h - pad * 2); };
+
+    var g = c.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "rgba(34,211,238,.35)");
+    g.addColorStop(1, "rgba(34,211,238,0)");
+    c.beginPath();
+    c.moveTo(x(0), h - pad);
+    data.forEach(function (r, i) { c.lineTo(x(i), y(r.wpm)); });
+    c.lineTo(x(data.length - 1), h - pad);
+    c.closePath(); c.fillStyle = g; c.fill();
+
+    c.beginPath();
+    data.forEach(function (r, i) { i ? c.lineTo(x(i), y(r.wpm)) : c.moveTo(x(i), y(r.wpm)); });
+    c.strokeStyle = "#22d3ee"; c.lineWidth = 2.4; c.lineJoin = "round"; c.stroke();
+
+    data.forEach(function (r, i) {
+      c.beginPath(); c.arc(x(i), y(r.wpm), 3, 0, Math.PI * 2);
+      c.fillStyle = "#0a1020"; c.fill();
+      c.strokeStyle = "#22d3ee"; c.lineWidth = 2; c.stroke();
+    });
+  };
+
+  /* ---------- الإعدادات ---------- */
+  App.renderSettings = function () {
+    D = App.D;
+    $("#setName").value = D.profile.name || "";
+    $("#setSound").checked = !!D.settings.sound;
+    $("#setKeyboard").checked = !!D.settings.keyboard;
+    $("#setGhost").checked = !!D.settings.ghost;
+    $("#setFont").value = D.settings.font || 1;
+    $("#setLight").checked = !!D.settings.light;
+  };
+
+  App.applySettings = function () {
+    D = App.D;
+    document.documentElement.setAttribute("data-theme", D.settings.light ? "light" : "dark");
+    document.documentElement.style.setProperty("--type-size", (1.55 * (D.settings.font || 1)).toFixed(2) + "rem");
+    var kb = $("#kb");
+    if (kb) kb.style.display = D.settings.keyboard ? "" : "none";
+    $("#soundIcon").innerHTML = D.settings.sound ? SVG_SOUND : SVG_MUTE;
+  };
+
+  App.bindSettings = function () {
+    $("#setName").addEventListener("input", function (e) {
+      App.D.profile.name = e.target.value.slice(0, 24);
+      App.save();
+    });
+    $("#setSound").addEventListener("change", function (e) {
+      App.D.settings.sound = e.target.checked; App.save(); App.applySettings();
+      if (e.target.checked) App.audio.click();
+    });
+    $("#setKeyboard").addEventListener("change", function (e) {
+      App.D.settings.keyboard = e.target.checked; App.save(); App.applySettings();
+    });
+    $("#setGhost").addEventListener("change", function (e) {
+      App.D.settings.ghost = e.target.checked; App.save();
+    });
+    $("#setFont").addEventListener("input", function (e) {
+      App.D.settings.font = parseFloat(e.target.value); App.save(); App.applySettings();
+    });
+    $("#setLight").addEventListener("change", function (e) {
+      App.D.settings.light = e.target.checked; App.save(); App.applySettings();
+    });
+    $("#btnExport").addEventListener("click", function () {
+      var blob = new Blob([App.exportData()], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "sabaaq-backup-" + App.todayKey() + ".json";
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
+      App.toast("تم تصدير نسخة من بياناتك", "⬇️");
+    });
+    $("#btnImport").addEventListener("click", function () { $("#importFile").click(); });
+    $("#importFile").addEventListener("change", function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        try {
+          App.importData(String(r.result));
+          App.applySettings(); App.renderSettings(); App.renderHome();
+          App.toast("تم استيراد البيانات", "✅");
+        } catch (err) { App.toast("الملف غير صالح", "⚠️"); }
+      };
+      r.readAsText(f);
+    });
+    $("#btnReset").addEventListener("click", function () {
+      App.modal("حذف كل البيانات؟", "سيتم حذف نتائجك ودروسك وأوسمتك من هذا الجهاز. لا يمكن التراجع.", [
+        { label: "إلغاء" },
+        { label: "احذف", primary: false, onClick: function () {
+            App.reset(); App.applySettings(); App.renderSettings(); App.renderHome();
+            App.toast("تم حذف البيانات", "🗑️");
+          } }
+      ]);
+    });
+  };
+
+  /* ---------- التثبيت ---------- */
+  var deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    var b = $("#installBtn");
+    if (b) b.hidden = false;
+  });
+  App.bindInstall = function () {
+    var b = $("#installBtn");
+    if (!b) return;
+    b.addEventListener("click", function () {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function () { deferredPrompt = null; b.hidden = true; });
+      } else {
+        App.modal("تثبيت التطبيق", "افتح قائمة المتصفح (⋮) ثم اختر <b>إضافة إلى الشاشة الرئيسية</b>. سيعمل التطبيق بعدها بلا إنترنت.", [{ label: "تم", primary: true }]);
+      }
+    });
+    if (window.matchMedia("(display-mode: standalone)").matches) b.hidden = true;
+  };
+
+  /* ---------- ربط التنقل العام ---------- */
+  App.bindNav = function () {
+    $$("[data-go]").forEach(function (el) {
+      el.addEventListener("click", function () {
+        var go = el.getAttribute("data-go");
+        if (go === "quick") {
+          App.startQuick(el.getAttribute("data-diff") || "medium");
+        } else if (go === "daily") {
+          App.startDaily();
+        } else {
+          App.nav(go);
+        }
+      });
+    });
+    $("#btnSound").addEventListener("click", function () {
+      App.D.settings.sound = !App.D.settings.sound;
+      App.save(); App.applySettings();
+      if (App.D.settings.sound) App.audio.click();
+    });
+    $("#streakChip").addEventListener("click", function () {
+      App.modal("سلسلة التحدي اليومي",
+        "أكمل تحدي اليوم كل يوم لتحافظ على السلسلة. سلسلتك الحالية: <b>" +
+        App.toAr(App.D.daily.streak) + "</b> يوم، وأفضل سلسلة: <b>" + App.toAr(App.D.stats.bestStreak) + "</b> يوم.",
+        [{ label: "تم", primary: true }]);
+    });
+  };
+})();

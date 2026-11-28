@@ -1,0 +1,356 @@
+/* ===== سباق الكتابة — النواة: التخزين، الحالة، الأدوات، الصوت، البطاقة ===== */
+(function () {
+  "use strict";
+
+  var KEY = "sabaaq_kitaba_v1";
+  var App = (window.App = window.App || {});
+
+  /* ---------- أدوات عامة ---------- */
+  App.$ = function (sel, root) { return (root || document).querySelector(sel); };
+  App.$$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  App.AR_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+  App.toAr = function (n) {
+    return String(n);
+  };
+  App.fmtTime = function (ms) {
+    var s = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return App.toAr(m) + ":" + (r < 10 ? "٠" : "") + App.toAr(r);
+  };
+  App.todayKey = function (d) {
+    var x = d ? new Date(d) : new Date();
+    return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
+  };
+  App.dayDiff = function (a, b) {
+    var A = new Date(a + "T00:00:00"), B = new Date(b + "T00:00:00");
+    return Math.round((B - A) / 86400000);
+  };
+  App.hash = function (str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(36);
+  };
+  App.rng = function (seed) {
+    var s = seed >>> 0;
+    return function () {
+      s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0;
+      return s / 4294967296;
+    };
+  };
+  App.pick = function (arr, rnd) {
+    return arr[Math.floor((rnd ? rnd() : Math.random()) * arr.length)];
+  };
+  App.clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+
+  /* ---------- الحالة الافتراضية ---------- */
+  function defaults() {
+    return {
+      v: 1,
+      profile: { name: "", created: Date.now() },
+      settings: { sound: true, keyboard: true, ghost: true, font: 1, light: false },
+      stats: {
+        races: 0, finished: 0, totalMs: 0, totalChars: 0,
+        keystrokes: 0, errors: 0,
+        bestWpm: 0, bestAcc: 0, bestStreak: 0
+      },
+      lessons: {},
+      ghosts: {},
+      daily: { last: "", streak: 0, best: 0, history: {}, count: 0 },
+      achievements: {},
+      history: [],
+      xp: 0
+    };
+  }
+
+  var D = defaults();
+
+  App.load = function () {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        D = Object.assign(defaults(), parsed);
+        D.settings = Object.assign(defaults().settings, parsed.settings || {});
+        D.stats = Object.assign(defaults().stats, parsed.stats || {});
+        D.daily = Object.assign(defaults().daily, parsed.daily || {});
+        D.profile = Object.assign(defaults().profile, parsed.profile || {});
+      }
+    } catch (e) { console.warn("تعذّر تحميل البيانات", e); }
+    App.D = D;
+    return D;
+  };
+
+  App.save = function () {
+    try { localStorage.setItem(KEY, JSON.stringify(D)); }
+    catch (e) { console.warn("تعذّر الحفظ", e); }
+  };
+
+  App.reset = function () {
+    D = defaults();
+    App.D = D;
+    App.save();
+  };
+
+  App.exportData = function () { return JSON.stringify(D, null, 2); };
+
+  App.importData = function (text) {
+    var parsed = JSON.parse(text);
+    if (!parsed || typeof parsed !== "object" || !parsed.stats) throw new Error("ملف غير صالح");
+    D = Object.assign(defaults(), parsed);
+    D.settings = Object.assign(defaults().settings, parsed.settings || {});
+    D.stats = Object.assign(defaults().stats, parsed.stats || {});
+    D.daily = Object.assign(defaults().daily, parsed.daily || {});
+    App.D = D;
+    App.save();
+  };
+
+  /* ---------- تطبيع العربية للمقارنة ---------- */
+  var NORM = { "أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "ي" };
+  App.normChar = function (c) { return NORM[c] || c; };
+  App.norm = function (s) {
+    return String(s)
+      .replace(/[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g, "")
+      .split("")
+      .map(function (c) { return NORM[c] || c; })
+      .join("");
+  };
+
+  /* ---------- الصوت (WebAudio، بلا ملفات) ---------- */
+  var actx = null;
+  App.audio = {
+    ctx: function () {
+      if (!actx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) actx = new AC();
+      }
+      if (actx && actx.state === "suspended") actx.resume();
+      return actx;
+    },
+    tone: function (freq, dur, type, gain, delay) {
+      if (!D.settings.sound) return;
+      var ctx = App.audio.ctx();
+      if (!ctx) return;
+      var t0 = ctx.currentTime + (delay || 0);
+      var o = ctx.createOscillator();
+      var g = ctx.createGain();
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(gain || 0.06, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g).connect(ctx.destination);
+      o.start(t0); o.stop(t0 + dur + 0.02);
+    },
+    click: function () { App.audio.tone(1150, 0.045, "triangle", 0.035); },
+    err: function () { App.audio.tone(150, 0.14, "sawtooth", 0.05); },
+    count: function () { App.audio.tone(640, 0.12, "sine", 0.06); },
+    go: function () { App.audio.tone(940, 0.22, "sine", 0.07); },
+    win: function () {
+      [523, 659, 784, 1046].forEach(function (f, i) { App.audio.tone(f, 0.3, "triangle", 0.06, i * 0.11); });
+    },
+    lose: function () { [420, 330].forEach(function (f, i) { App.audio.tone(f, 0.22, "sine", 0.05, i * 0.14); }); },
+    badge: function () {
+      [784, 988, 1318].forEach(function (f, i) { App.audio.tone(f, 0.25, "sine", 0.055, i * 0.09); });
+    }
+  };
+
+  /* ---------- تنبيهات ---------- */
+  App.toast = function (text, icon) {
+    var wrap = App.$("#toastWrap");
+    if (!wrap) return;
+    var el = document.createElement("div");
+    el.className = "toast";
+    el.innerHTML = '<span>' + (icon || "✅") + "</span><span>" + text + "</span>";
+    wrap.appendChild(el);
+    setTimeout(function () {
+      el.style.transition = "opacity .35s, transform .35s";
+      el.style.opacity = "0";
+      el.style.transform = "translateY(-10px)";
+      setTimeout(function () { el.remove(); }, 400);
+    }, 2600);
+  };
+
+  App.modal = function (title, text, actions) {
+    var m = App.$("#modal");
+    App.$("#modalTitle").textContent = title;
+    App.$("#modalText").innerHTML = text;
+    var box = App.$("#modalActions");
+    box.innerHTML = "";
+    (actions || [{ label: "تم", primary: true }]).forEach(function (a) {
+      var b = document.createElement("button");
+      b.className = "btn btn-sm " + (a.primary ? "btn-primary" : "btn-ghost");
+      b.textContent = a.label;
+      b.onclick = function () { m.hidden = true; if (a.onClick) a.onClick(); };
+      box.appendChild(b);
+    });
+    m.hidden = false;
+  };
+
+  /* ---------- الأوسمة والنقاط ---------- */
+  App.unlock = function (id) {
+    if (D.achievements[id]) return false;
+    var meta = (window.ACHIEVEMENTS || []).find(function (a) { return a.id === id; });
+    if (!meta) return false;
+    D.achievements[id] = Date.now();
+    App.save();
+    App.toast("وسام جديد: " + meta.title, meta.icon);
+    App.audio.badge();
+    return true;
+  };
+
+  App.addXp = function (n) {
+    D.xp = (D.xp || 0) + Math.max(0, Math.round(n));
+    App.save();
+  };
+  App.level = function () {
+    return Math.floor(Math.sqrt((D.xp || 0) / 60)) + 1;
+  };
+  App.levelProgress = function () {
+    var lvl = App.level();
+    var cur = 60 * Math.pow(lvl - 1, 2);
+    var next = 60 * Math.pow(lvl, 2);
+    return { pct: App.clamp(((D.xp - cur) / (next - cur)) * 100, 0, 100), next: next - D.xp };
+  };
+
+  App.checkAchievements = function (run) {
+    var s = D.stats;
+    if (s.finished >= 1) App.unlock("first_race");
+    if (s.bestWpm >= 20) App.unlock("wpm20");
+    if (s.bestWpm >= 30) App.unlock("wpm30");
+    if (s.bestWpm >= 40) App.unlock("wpm40");
+    if (s.bestWpm >= 50) App.unlock("wpm50");
+    if (s.bestWpm >= 70) App.unlock("wpm70");
+    if (run && run.acc >= 100) App.unlock("acc100");
+    if (run && run.acc >= 98) App.unlock("acc98");
+    if (D.daily.streak >= 3) App.unlock("streak3");
+    if (D.daily.streak >= 7) App.unlock("streak7");
+    if (s.finished >= 10) App.unlock("races10");
+    if (s.finished >= 50) App.unlock("races50");
+    if (s.finished >= 100) App.unlock("races100");
+    if (D.daily.count >= 5) App.unlock("daily5");
+    var all = (window.CONTENT.units || []).every(function (u) {
+      return u.lessons.every(function (l) { return D.lessons[l.id] && D.lessons[l.id].stars > 0; });
+    });
+    if (all) App.unlock("lessons_all");
+  };
+
+  /* ---------- السلسلة اليومية ---------- */
+  App.refreshStreak = function () {
+    var t = App.todayKey();
+    if (!D.daily.last) { D.daily.streak = 0; return; }
+    var diff = App.dayDiff(D.daily.last, t);
+    if (diff > 1) { D.daily.streak = 0; App.save(); }
+  };
+
+  /* ---------- بطاقة المشاركة ---------- */
+  App.drawShareCard = function (run) {
+    var cv = App.$("#shareCanvas");
+    if (!cv) return null;
+    var W = cv.width, H = cv.height, c = cv.getContext("2d");
+    var name = (D.profile.name || "لاعب").trim();
+
+    // خلفية
+    var g = c.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, "#0a1020");
+    g.addColorStop(0.55, "#0b1a2e");
+    g.addColorStop(1, "#071019");
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+
+    var rg = c.createRadialGradient(W * 0.86, 60, 40, W * 0.86, 60, 760);
+    rg.addColorStop(0, "rgba(34,211,238,.42)");
+    rg.addColorStop(1, "rgba(34,211,238,0)");
+    c.fillStyle = rg; c.fillRect(0, 0, W, H);
+
+    var ag = c.createRadialGradient(80, H - 40, 30, 80, H - 40, 620);
+    ag.addColorStop(0, "rgba(245,158,11,.32)");
+    ag.addColorStop(1, "rgba(245,158,11,0)");
+    c.fillStyle = ag; c.fillRect(0, 0, W, H);
+
+    // إطار
+    c.strokeStyle = "rgba(34,211,238,.35)";
+    c.lineWidth = 3;
+    roundRect(c, 34, 34, W - 68, H - 68, 46); c.stroke();
+
+    c.direction = "rtl";
+    c.textAlign = "center";
+
+    // الشعار
+    c.fillStyle = "#22d3ee";
+    c.font = "900 62px Cairo, Tahoma, sans-serif";
+    c.fillText("سباق الكتابة", W / 2, 170);
+    c.fillStyle = "rgba(233,238,252,.62)";
+    c.font = "700 34px Cairo, Tahoma, sans-serif";
+    c.fillText("تحدّي سرعة الطباعة العربية", W / 2, 226);
+
+    // خط الفصل
+    c.strokeStyle = "rgba(255,255,255,.14)";
+    c.lineWidth = 2;
+    c.beginPath(); c.moveTo(160, 272); c.lineTo(W - 160, 272); c.stroke();
+
+    // الاسم
+    c.fillStyle = "#e9eefc";
+    c.font = "800 46px Cairo, Tahoma, sans-serif";
+    c.fillText(name, W / 2, 356);
+
+    // الرقم الكبير
+    var big = String(run.wpm);
+    c.fillStyle = "#7de7f7";
+    c.font = "900 300px Cairo, Tahoma, sans-serif";
+    c.fillText(big, W / 2, 700);
+    c.fillStyle = "rgba(233,238,252,.75)";
+    c.font = "800 44px Cairo, Tahoma, sans-serif";
+    c.fillText("كلمة في الدقيقة", W / 2, 766);
+
+    // الإحصاءات
+    var stats = [
+      { v: run.acc + "%", l: "الدقة" },
+      { v: App.fmtTime(run.ms), l: "الوقت" },
+      { v: String(run.chars), l: "حرفًا" }
+    ];
+    var boxW = 270, gap = 26, startX = (W - (boxW * 3 + gap * 2)) / 2;
+    stats.forEach(function (s, i) {
+      var x = startX + i * (boxW + gap);
+      c.fillStyle = "rgba(255,255,255,.06)";
+      roundRect(c, x, 830, boxW, 180, 30); c.fill();
+      c.strokeStyle = "rgba(255,255,255,.1)"; c.lineWidth = 2;
+      roundRect(c, x, 830, boxW, 180, 30); c.stroke();
+      c.fillStyle = "#e9eefc";
+      c.font = "900 62px Cairo, Tahoma, sans-serif";
+      c.fillText(s.v, x + boxW / 2, 920);
+      c.fillStyle = "rgba(233,238,252,.55)";
+      c.font = "700 30px Cairo, Tahoma, sans-serif";
+      c.fillText(s.l, x + boxW / 2, 972);
+    });
+
+    // النوع والسلسلة
+    c.fillStyle = "rgba(233,238,252,.72)";
+    c.font = "700 34px Cairo, Tahoma, sans-serif";
+    var line = run.title || "سباق سريع";
+    c.fillText(line, W / 2, 1080);
+    if (D.daily.streak > 0) {
+      c.fillStyle = "#ffcf7a";
+      c.font = "800 32px Cairo, Tahoma, sans-serif";
+      c.fillText("سلسلة " + App.toAr(D.daily.streak) + " يوم", W / 2, 1136);
+    }
+
+    // النص الصغير
+    c.fillStyle = "rgba(233,238,252,.4)";
+    c.font = "600 28px Cairo, Tahoma, sans-serif";
+    c.fillText("mohamedelsayed16399-bit.github.io/typing-race-ar", W / 2, H - 96);
+
+    return cv.toDataURL("image/png");
+  };
+
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+  App.roundRect = roundRect;
+})();

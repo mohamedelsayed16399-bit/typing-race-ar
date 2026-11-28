@@ -1,0 +1,649 @@
+/* ===== سباق الكتابة — محرك الكتابة والسباق ===== */
+(function () {
+  "use strict";
+  var App = window.App, $ = App.$;
+  var R = null;
+  var raf = 0;
+  var cdTimers = [];
+
+  App.__race = function () { return R; };
+
+  /* ---------- تجهيز النص ---------- */
+  function prepare(text) {
+    var clean = String(text).replace(/\s+/g, " ").trim();
+    var words = [];
+    var idx = 0;
+    clean.split(" ").forEach(function (w) {
+      if (!w) return;
+      words.push({ start: idx, len: w.length, text: w });
+      idx += w.length + 1;
+    });
+    return { target: clean, words: words };
+  }
+
+  function wordIndexAt(pos) {
+    for (var i = 0; i < R.words.length; i++) {
+      var w = R.words[i];
+      if (pos <= w.start + w.len) return i;
+    }
+    return R.words.length - 1;
+  }
+
+  /* ---------- بدء السباقات ---------- */
+  App.startQuick = function (diff) {
+    diff = diff || "medium";
+    var pool = window.CONTENT.quick[diff] || window.CONTENT.quick.medium;
+    var seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
+    var rnd = App.rng(seed);
+    var n = diff === "hard" ? 1 : (diff === "easy" ? 2 : 2);
+    var parts = [], used = {};
+    for (var i = 0; i < n; i++) {
+      var k = Math.floor(rnd() * pool.length);
+      var guard = 0;
+      while (used[k] && guard++ < 20) k = Math.floor(rnd() * pool.length);
+      used[k] = 1;
+      parts.push(pool[k]);
+    }
+    var text = parts.join(" ");
+    App.startRace({
+      mode: "quick",
+      title: "سباق سريع — " + (diff === "easy" ? "سهل" : diff === "hard" ? "متقدم" : "متوسط"),
+      text: text,
+      key: "quick:" + App.hash(text),
+      difficulty: diff
+    });
+  };
+
+  App.startDaily = function () {
+    var t = App.todayKey();
+    var rnd = App.rng(parseInt(App.hash("daily-" + t), 36));
+    var pool = window.CONTENT.daily;
+    var text = pool[Math.floor(rnd() * pool.length)];
+    App.startRace({
+      mode: "daily",
+      title: "تحدي اليوم — " + t,
+      text: text,
+      key: "daily:" + t
+    });
+  };
+
+  App.startGhostRace = function (key) {
+    var g = App.D.ghosts[key];
+    if (!g) return;
+    App.startRace({
+      mode: "ghost",
+      title: "سباق الشبح — " + (g.title || ""),
+      text: g.text,
+      key: key,
+      forceGhost: true
+    });
+  };
+
+  App.startRace = function (cfg) {
+    var p = prepare(cfg.text);
+    var ghost = App.D.ghosts[cfg.key] || null;
+    R = {
+      mode: cfg.mode,
+      title: cfg.title || "سباق",
+      text: p.target,
+      key: cfg.key || "quick:" + App.hash(p.target),
+      lessonId: cfg.lessonId || null,
+      target: p.target,
+      chars: App.norm(p.target).split(""),
+      words: p.words,
+      pos: 0,
+      raw: "",
+      keystrokes: 0,
+      errors: 0,
+      correct: 0,
+      combo: 0,
+      maxCombo: 0,
+      startAt: 0,
+      endAt: 0,
+      samples: [],
+      done: false,
+      ghost: cfg.mode === "ghost" || App.D.settings.ghost ? ghost : (cfg.forceGhost ? ghost : null),
+      ghostWin: false,
+      targetWpm: cfg.target || 0,
+      lastSample: 0,
+      lastClickAt: 0
+    };
+    if (cfg.mode === "quick" && !App.D.settings.ghost) R.ghost = null;
+    if (cfg.mode === "lesson" || cfg.mode === "daily") R.ghost = ghost;
+
+    // الواجهة
+    $("#raceMode").textContent = R.title;
+    $("#raceTimer").textContent = "0:00";
+    $("#rsWpm").textContent = "0";
+    $("#rsAcc").textContent = "100%";
+    $("#rsProg").textContent = "0%";
+    $("#raceHint").textContent = "اضغط على النص ثم اكتب";
+    $("#carPlayer").style.right = "0px";
+    $("#carGhost").style.right = "0px";
+    $("#laneGhost").style.visibility = R.ghost ? "visible" : "hidden";
+    $("#track").classList.toggle("solo", !R.ghost);
+    $("#ghostLabel").textContent = R.ghost ? "شبح " + App.toAr(Math.round(R.ghost.wpm)) + " كلمة/د" : "";
+    $("#countdown").hidden = false;
+    $("#countdown").querySelector("span").textContent = "3";
+
+    var ta = $("#type-input");
+    ta.value = "";
+    ta.disabled = false;
+
+    renderText();
+    buildKeyboard();
+    App.nav("race");
+    App.applySettings();
+    paint();
+    startCountdown();
+  };
+
+  function startCountdown() {
+    clearCd();
+    var seq = ["3", "2", "1", "انطلق!"];
+    var i = 0;
+    var el = $("#countdown");
+    el.hidden = false;
+    var tick = function () {
+      if (!R) return;
+      if (i >= seq.length) {
+        el.hidden = true;
+        focusInput();
+        return;
+      }
+      el.querySelector("span").textContent = seq[i];
+      el.querySelector("span").style.animation = "none";
+      void el.querySelector("span").offsetWidth;
+      el.querySelector("span").style.animation = "pop .5s ease";
+      if (i === seq.length - 1) { App.audio.go(); } else { App.audio.count(); }
+      i++;
+      cdTimers.push(setTimeout(tick, 620));
+    };
+    tick();
+  }
+  function clearCd() {
+    cdTimers.forEach(clearTimeout); cdTimers = [];
+  }
+
+  function focusInput() {
+    var ta = $("#type-input");
+    try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); }
+    if (R && !R.done && !R.startAt) $("#raceHint").textContent = "اكتب أول حرف لتبدأ";
+  }
+
+  App.onRaceView = function () {
+    if (R && !R.done) {
+      setTimeout(function () {
+        if (R && !R.done) { focusInput(); }
+      }, 700);
+    }
+  };
+
+  /* ---------- رسم النص ---------- */
+  function renderText() {
+    var box = $("#typeText");
+    box.innerHTML = "";
+    R.words.forEach(function (w, i) {
+      var span = document.createElement("span");
+      span.className = "w";
+      span.setAttribute("data-i", i);
+      span.textContent = w.text;
+      box.appendChild(span);
+      if (i < R.words.length - 1) box.appendChild(document.createTextNode(" "));
+    });
+    R.els = Array.prototype.slice.call(box.children).filter(function (n) { return n.nodeType === 1; });
+  }
+
+  function wordState(i) {
+    var w = R.words[i];
+    if (R.pos <= w.start) return R.pos === w.start ? "cur" : "";
+    var end = w.start + w.len;
+    var typedLen = Math.min(R.pos, end) - w.start;
+    var ok = true;
+    for (var k = 0; k < typedLen; k++) {
+      if (App.normChar(R.raw[w.start + k]) !== R.chars[w.start + k]) { ok = false; break; }
+    }
+    if (!ok) return "err";
+    if (R.pos >= end) return "done";
+    return "cur";
+  }
+
+  function paint() {
+    if (!R || !R.els) return;
+    for (var i = 0; i < R.els.length; i++) {
+      var st = wordState(i);
+      var el = R.els[i];
+      if (el._st !== st) { el.className = "w" + (st ? " " + st : ""); el._st = st; }
+    }
+    placeCaret();
+    updateKeyboard();
+  }
+
+  function placeCaret() {
+    var caret = $("#caret");
+    var box = $("#typeText");
+    if (!R || R.done || !R.els || !R.els.length) { caret.classList.remove("on"); return; }
+    var wi = wordIndexAt(R.pos);
+    var w = R.words[wi], el = R.els[wi];
+    if (!w || !el) { caret.classList.remove("on"); return; }
+    var offset = App.clamp(R.pos - w.start, 0, w.len);
+    var rect = null;
+    try {
+      var node = el.firstChild;
+      if (node && node.nodeType === 3) {
+        var range = document.createRange();
+        if (offset < w.len) {
+          range.setStart(node, offset); range.setEnd(node, offset + 1);
+        } else {
+          range.setStart(node, w.len); range.setEnd(node, w.len);
+        }
+        var r = range.getBoundingClientRect();
+        if (r && r.height) rect = r;
+      }
+    } catch (e) { rect = null; }
+    if (!rect) rect = el.getBoundingClientRect();
+    var boxRect = box.getBoundingClientRect();
+    var x = (offset < w.len ? rect.left : rect.left) - boxRect.left;
+    caret.style.height = Math.max(18, rect.height * 0.92) + "px";
+    caret.style.left = (x - 1) + "px";
+    caret.style.top = (rect.top - boxRect.top + 2) + "px";
+    caret.classList.add("on");
+  }
+
+  /* ---------- لوحة المفاتيح ---------- */
+  var KB_ROWS = [
+    ["ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج", "د"],
+    ["ش", "س", "ي", "ب", "ل", "ا", "ت", "ن", "م", "ك", "ط"],
+    ["ئ", "ء", "ؤ", "ر", "لا", "ى", "ة", "و", "ز", "ظ"]
+  ];
+  function buildKeyboard() {
+    var kb = $("#kb");
+    if (!kb) return;
+    kb.innerHTML = "";
+    KB_ROWS.forEach(function (row) {
+      var r = document.createElement("div");
+      r.className = "kb-row";
+      row.forEach(function (k) {
+        var el = document.createElement("div");
+        el.className = "key";
+        el.textContent = k;
+        r.appendChild(el);
+      });
+      kb.appendChild(r);
+    });
+    var r2 = document.createElement("div");
+    r2.className = "kb-row";
+    var sp = document.createElement("div");
+    sp.className = "key space";
+    sp.textContent = "مسافة";
+    r2.appendChild(sp);
+    kb.appendChild(r2);
+  }
+  function updateKeyboard() {
+    var kb = $("#kb");
+    if (!kb || !kb.children.length) return;
+    var keys = kb.querySelectorAll(".key");
+    for (var i = 0; i < keys.length; i++) keys[i].classList.remove("next");
+    if (!R || R.done || R.pos >= R.chars.length) return;
+    var ch = R.target[R.pos];
+    var target = ch === " " ? "مسافة" : ch;
+    for (var j = 0; j < keys.length; j++) {
+      if (keys[j].textContent === target) { keys[j].classList.add("next"); break; }
+    }
+  }
+
+  /* ---------- الكتابة ---------- */
+  function countCorrect(v) {
+    var n = 0;
+    for (var i = 0; i < v.length; i++) if (App.normChar(v[i]) === R.chars[i]) n++;
+    return n;
+  }
+
+  function onInput() {
+    if (!R || R.done) return;
+    var ta = $("#type-input");
+    var v = ta.value;
+    if (v.length > R.target.length) { v = v.slice(0, R.target.length); ta.value = v; }
+    if (!v.length && !R.startAt) { paint(); return; }
+
+    if (!R.startAt && v.length) {
+      R.startAt = performance.now();
+      R.lastSample = 0;
+      $("#raceHint").textContent = "";
+      startLoop();
+    }
+
+    var prev = R.raw;
+    var hadError = false;
+    if (v.length > prev.length) {
+      for (var i = prev.length; i < v.length; i++) {
+        R.keystrokes++;
+        var ok = App.normChar(v[i]) === R.chars[i];
+        if (ok) {
+          R.combo++;
+          if (R.combo > R.maxCombo) R.maxCombo = R.combo;
+        } else {
+          R.errors++; R.combo = 0; hadError = true;
+        }
+      }
+      if (hadError) App.audio.err(); else App.audio.click();
+    } else if (v.length < prev.length) {
+      R.combo = 0;
+    }
+
+    R.raw = v;
+    R.pos = v.length;
+    R.correct = countCorrect(v);
+    paint();
+
+    if (R.pos === R.target.length && R.correct === R.target.length) finish();
+  }
+
+  function startLoop() {
+    cancelAnimationFrame(raf);
+    var loop = function () {
+      if (!R || R.done) return;
+      var t = performance.now() - R.startAt;
+      var mins = t / 60000;
+      var wpm = mins > 0 ? Math.round((R.correct / 5) / mins) : 0;
+      var acc = R.keystrokes ? Math.round(((R.keystrokes - R.errors) / R.keystrokes) * 100) : 100;
+      $("#raceTimer").textContent = App.fmtTime(t);
+      $("#rsWpm").textContent = App.toAr(wpm);
+      $("#rsAcc").textContent = App.toAr(App.clamp(acc, 0, 100)) + "%";
+      var prog = R.pos / R.target.length;
+      $("#rsProg").textContent = App.toAr(Math.round(prog * 100)) + "%";
+      moveCar($("#carPlayer"), prog);
+      if (R.ghost) {
+        var gp = ghostProgressAt(t);
+        if (gp !== null) {
+          moveCar($("#carGhost"), gp);
+          if (gp >= 1 && !R.ghostDone) {
+            R.ghostDone = true;
+            $("#ghostLabel").textContent = "الشبح وصل!";
+          }
+        }
+      }
+      if (t - R.lastSample > 200) {
+        R.lastSample = t;
+        R.samples.push({ t: Math.round(t), p: +prog.toFixed(3) });
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+  }
+
+  function moveCar(car, p) {
+    if (!car) return;
+    var track = $("#track");
+    var w = track.clientWidth - car.clientWidth - 26;
+    car.style.right = Math.round(App.clamp(p, 0, 1) * w) + "px";
+  }
+
+  function ghostProgressAt(t) {
+    var g = R.ghost;
+    if (!g || !g.timeline || g.timeline.length < 2) return null;
+    var tl = g.timeline;
+    if (t >= tl[tl.length - 1].t) return 1;
+    for (var i = 1; i < tl.length; i++) {
+      if (tl[i].t >= t) {
+        var a = tl[i - 1], b = tl[i];
+        var span = b.t - a.t || 1;
+        return a.p + (b.p - a.p) * ((t - a.t) / span);
+      }
+    }
+    return 1;
+  }
+
+  /* ---------- النهاية ---------- */
+  function finish() {
+    R.done = true;
+    R.endAt = performance.now();
+    cancelAnimationFrame(raf);
+    var dur = Math.max(1, R.endAt - R.startAt);
+    var wpm = Math.min(320, Math.round((R.target.length / 5) / (dur / 60000)));
+    var acc = R.keystrokes ? Math.round(((R.keystrokes - R.errors) / R.keystrokes) * 100) : 100;
+    R.samples.push({ t: Math.round(dur), p: 1 });
+    var run = {
+      mode: R.mode, title: R.title, text: R.text, key: R.key,
+      wpm: wpm, acc: acc, ms: Math.round(dur), chars: R.target.length,
+      date: Date.now(), lessonId: R.lessonId, combo: R.maxCombo
+    };
+    App.saveRun(run, R);
+    App.audio.win();
+    $("#carPlayer").style.right = "";
+    moveCar($("#carPlayer"), 1);
+    showResult(run);
+  }
+
+  App.saveRun = function (run, race) {
+    var D = App.D, s = D.stats;
+    var prevBest = s.bestWpm;
+    s.finished++;
+    s.totalMs += run.ms;
+    s.totalChars += run.chars;
+    s.keystrokes += race.keystrokes;
+    s.errors += race.errors;
+    if (run.wpm > s.bestWpm) s.bestWpm = run.wpm;
+    if (run.acc > s.bestAcc) s.bestAcc = run.acc;
+    D.history = (D.history || []).concat([{
+      wpm: run.wpm, acc: run.acc, ms: run.ms, date: run.date,
+      title: run.title, mode: run.mode
+    }]).slice(-100);
+    D.xp = (D.xp || 0) + run.wpm * 2 + run.acc;
+
+    // الدروس
+    if (run.mode === "lesson" && run.lessonId) {
+      var l = D.lessons[run.lessonId] || { stars: 0, bestWpm: 0, bestAcc: 0 };
+      var target = race.targetWpm || 0;
+      var stars = 1;
+      if (target && run.wpm >= target) stars = 2;
+      if (target && run.wpm >= Math.round(target * 1.25) && run.acc >= 96) stars = 3;
+      l.stars = Math.max(l.stars, stars);
+      l.bestWpm = Math.max(l.bestWpm, run.wpm);
+      l.bestAcc = Math.max(l.bestAcc, run.acc);
+      l.date = run.date;
+      D.lessons[run.lessonId] = l;
+    }
+
+    // التحدي اليومي
+    var today = App.todayKey();
+    if (run.mode === "daily") {
+      if (D.daily.last !== today) {
+        var diff = D.daily.last ? App.dayDiff(D.daily.last, today) : 99;
+        D.daily.streak = diff === 1 ? (D.daily.streak || 0) + 1 : 1;
+        D.daily.last = today;
+        D.daily.count = (D.daily.count || 0) + 1;
+        if (D.daily.streak > s.bestStreak) s.bestStreak = D.daily.streak;
+      }
+      D.daily.history[today] = { wpm: run.wpm, acc: run.acc };
+      if (run.wpm > (D.daily.best || 0)) D.daily.best = run.wpm;
+    }
+
+    // الشبح
+    var g = D.ghosts[run.key];
+    var beatGhost = !!(race.ghost && run.wpm > race.ghost.wpm);
+    if (beatGhost) { run.ghostWin = true; App.unlock("ghost_win"); }
+    if (!g || run.wpm > g.wpm) {
+      D.ghosts[run.key] = {
+        key: run.key, title: run.title, text: run.text, wpm: run.wpm,
+        acc: run.acc, ms: run.ms, date: run.date,
+        timeline: race.samples.slice(-160)
+      };
+      if (D.ghosts[run.key].timeline.length > 120) {
+        D.ghosts[run.key].timeline = D.ghosts[run.key].timeline.filter(function (_, i) { return i % 2 === 0 || i === D.ghosts[run.key].timeline.length - 1; });
+      }
+    }
+    run.newRecord = run.wpm > prevBest;
+    App.save();
+    App.checkAchievements(run);
+  };
+
+  /* ---------- شاشة النتيجة ---------- */
+  function showResult(run) {
+    App.lastRun = run;
+    var D = App.D;
+    $("#resMode").textContent = run.title;
+    $("#resDate").textContent = new Date(run.date).toLocaleDateString("ar-EG", { day: "numeric", month: "long" });
+    $("#resWpm").textContent = App.toAr(run.wpm);
+    $("#resWpm").style.fontSize = String(run.wpm).length >= 3 ? "2.9rem" : "";
+    $("#resAcc").textContent = App.toAr(run.acc) + "%";
+    $("#resTime").textContent = App.toAr((run.ms / 1000).toFixed(1)) + "ث";
+    $("#resName").textContent = (D.profile.name ? D.profile.name + " — " : "") + "سباق الكتابة";
+
+    var stars = 0;
+    if (run.mode === "lesson") {
+      var rec = D.lessons[run.lessonId];
+      stars = rec ? rec.stars : 1;
+    } else {
+      stars = run.acc >= 98 ? 3 : run.acc >= 92 ? 2 : 1;
+    }
+    var starsEl = $("#resStars");
+    starsEl.innerHTML = [1, 2, 3].map(function (n) {
+      return '<span class="s' + (stars >= n ? " on" : "") + '">★</span>';
+    }).join("");
+
+    var flags = [];
+    if (run.newRecord && D.stats.finished > 1) flags.push({ t: "رقم قياسي شخصي", gold: true });
+    if (run.acc === 100) flags.push({ t: "بلا خطأ" });
+    if (run.ghostWin) flags.push({ t: "غلبت شبحك", gold: true });
+    if (run.mode === "daily") flags.push({ t: "تحدي اليوم مكتمل", gold: true });
+    if (run.mode === "lesson" && stars === 3) flags.push({ t: "درس متقن" });
+    $("#resFlags").innerHTML = flags.map(function (f) {
+      return '<span class="flag' + (f.gold ? " gold" : "") + '">' + f.t + "</span>";
+    }).join("");
+
+    var gEl = $("#resGhost");
+    if (run.mode === "ghost" || (R && R.ghost)) {
+      var gh = R && R.ghost;
+      if (gh) {
+        var delta = run.wpm - Math.round(gh.wpm);
+        gEl.hidden = false;
+        gEl.textContent = delta >= 0
+          ? "تجاوزت شبحك بـ " + App.toAr(delta) + " كلمة/دقيقة. شبح جديد سيحل مكانه."
+          : "شبحك كان أسرع بـ " + App.toAr(Math.abs(delta)) + " كلمة/دقيقة. حاول مرة أخرى.";
+      } else gEl.hidden = true;
+    } else gEl.hidden = true;
+
+    $("#sharePreview").hidden = true;
+    App.nav("result");
+    if (run.newRecord && D.stats.finished > 1) App.audio.badge();
+  }
+
+  /* ---------- أزرار النتيجة ---------- */
+  App.bindResult = function () {
+    $("#btnAgain").addEventListener("click", function () {
+      if (!App.lastRun) return App.nav("home");
+      var r = App.lastRun;
+      if (r.mode === "lesson") App.startLesson(r.lessonId);
+      else if (r.mode === "daily") App.startDaily();
+      else if (r.mode === "ghost") App.startGhostRace(r.key);
+      else App.startRace({ mode: "quick", title: r.title, text: r.text, key: r.key });
+    });
+
+    $("#btnNext").addEventListener("click", function () {
+      var r = App.lastRun;
+      if (r && r.mode === "lesson") {
+        var all = App.allLessons();
+        var i = all.findIndex(function (x) { return x.lesson.id === r.lessonId; });
+        if (i >= 0 && i + 1 < all.length) return App.startLesson(all[i + 1].lesson.id);
+        return App.nav("lessons");
+      }
+      if (r && r.mode === "daily") return App.nav("home");
+      App.startQuick("medium");
+    });
+
+    $("#btnShare").addEventListener("click", function () {
+      var run = App.lastRun;
+      if (!run) return;
+      var url = App.drawShareCard(run);
+      if (!url) { App.toast("تعذّر إنشاء البطاقة", "⚠️"); return; }
+      $("#shareImg").src = url;
+      $("#shareDownload").href = url;
+      $("#shareDownload").download = "sabaaq-" + run.wpm + "wpm.png";
+      $("#sharePreview").hidden = false;
+      App.shareUrl = url;
+      $("#sharePreview").scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    $("#shareNative").addEventListener("click", function () {
+      if (!App.shareUrl) return;
+      if (navigator.canShare && window.File) {
+        fetch(App.shareUrl).then(function (r) { return r.blob(); }).then(function (blob) {
+          var file = new File([blob], "sabaaq-result.png", { type: "image/png" });
+          if (navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file], title: "سباق الكتابة", text: App.shareText() });
+          } else {
+            navigator.share({ title: "سباق الكتابة", text: App.shareText() });
+          }
+        }).catch(function () { App.toast("المشاركة غير متاحة هنا", "⚠️"); });
+      } else {
+        App.toast("المشاركة غير متاحة في هذا المتصفح — نزّل الصورة", "ℹ️");
+      }
+    });
+
+    $("#shareCopy").addEventListener("click", function () {
+      var t = App.shareText();
+      navigator.clipboard && navigator.clipboard.writeText(t).then(function () {
+        App.toast("تم نسخ النص", "📋");
+      }).catch(function () { App.toast("تعذّر النسخ", "⚠️"); });
+    });
+
+    $("#btnQuit").addEventListener("click", function () {
+      R = null; cancelAnimationFrame(raf); clearCd();
+      App.nav("home");
+    });
+  };
+
+  App.shareText = function () {
+    var run = App.lastRun;
+    if (!run) return "";
+    return "🚗 سباق الكتابة\n" +
+      "سرعتي: " + run.wpm + " كلمة/دقيقة\n" +
+      "الدقة: " + run.acc + "%\n" +
+      (App.D.profile.name ? App.D.profile.name + "\n" : "") +
+      "جرّب أنت: https://mohamedelsayed16399-bit.github.io/typing-race-ar/";
+  };
+
+  /* ---------- التهيئة ---------- */
+  App.bindRace = function () {
+    var ta = $("#type-input");
+    ta.addEventListener("input", onInput);
+    ta.addEventListener("paste", function (e) {
+      e.preventDefault();
+      App.toast("اللصق ممنوع في السباق — اكتب بيدك", "🚫");
+    });
+    ta.addEventListener("keydown", function (e) {
+      if (e.key === "Tab") return;
+      if (e.key === "Enter") { e.preventDefault(); return; }
+      if (!R || R.done) return;
+      if (e.key === "Backspace" && !R.raw.length) e.preventDefault();
+    });
+    $("#typeWrap").addEventListener("click", function () { focusInput(); });
+    window.addEventListener("resize", function () { if (R && !R.done) paint(); });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden && R && !R.done && R.startAt) {
+        // لا نوقف السباق، لكن نتركه يعمل عند العودة
+      }
+    });
+    window.addEventListener("keydown", function (e) {
+      if (App.currentView() === "race" && (e.key === "Escape")) {
+        R = null; cancelAnimationFrame(raf); clearCd(); App.nav("home");
+      }
+    });
+  };
+
+  /* ---------- أدوات الاختبار الآلي ---------- */
+  App.__type = function (str) {
+    var ta = $("#type-input");
+    ta.value = str;
+    onInput();
+  };
+  App.__finishNow = function () {
+    if (!R) return null;
+    if (!R.startAt) { R.startAt = performance.now() - 30000; startLoop(); }
+    R.raw = R.target; R.pos = R.target.length; R.keystrokes = R.target.length; R.errors = 0;
+    R.correct = R.target.length;
+    finish();
+    return App.lastRun;
+  };
+})();

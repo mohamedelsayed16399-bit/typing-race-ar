@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0f1e" />
+<meta name="description" content="سباق الكتابة: تعلّم الكتابة بالعربية بسرعة ودقة، دروس متدرجة، تحدٍ يومي، وأشباح تتسابق معها." />
+<title>سباق الكتابة — تعلّم الطباعة العربية بالسرعة</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app" class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="34" height="34">
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#0ea5e9"/>
+            </linearGradient>
+          </defs>
+          <rect x="3" y="18" width="42" height="16" rx="8" fill="url(#g1)" opacity=".18"/>
+          <rect x="6" y="21" width="36" height="10" rx="5" fill="url(#g1)"/>
+          <circle cx="14" cy="36" r="4" fill="#e2e8f0"/><circle cx="34" cy="36" r="4" fill="#e2e8f0"/>
+          <circle cx="14" cy="36" r="1.7" fill="#0a0f1e"/><circle cx="34" cy="36" r="1.7" fill="#0a0f1e"/>
+          <path d="M40 14h5M38 10h7" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">سباق الكتابة</span>
+        <span class="brand-sub">اكتب أسرع، أخطئ أقل</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="chip streak-chip" id="streakChip" title="سلسلة التحدي اليومي">
+        <span class="flame"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.6 2.2c.5 2.2-.4 3.5-1.6 4.7-1.4 1.4-3 2.8-3 5.6a4.9 4.9 0 0 0 2.3 4.2c-.3-1.9.3-3.4 1.5-4.8.2 1.6 1.2 2.3 2 3.1.7.7 1.1 1.4 1.1 2.4a4 4 0 0 0 1.6-3.3c0-1.7-.7-3.2-1.5-4.6-.9-1.6-1.9-3.2-2.4-5.6-.2-1-.4-1.7 0-1.7z"/></svg></span><span id="streakVal">0</span>
+      </button>
+      <button class="icon-btn" id="btnSound" title="الصوت" aria-label="الصوت">
+        <span id="soundIcon" class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9.8h3L11 6.4v11.2l-3.8-3.4h-3z"/><path d="M15 9.2a4 4 0 0 1 0 5.6"/><path d="M17.6 6.6a7.6 7.6 0 0 1 0 10.8"/></svg></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main" id="main">
+
+    <!-- ============ الرئيسية ============ -->
+    <section class="view" id="view-home">
+      <div class="hero card">
+        <div class="hero-text">
+          <h1 id="greetTitle">أهلًا بك في سباق الكتابة</h1>
+          <p id="greetSub">اختبر سرعتك في الطباعة العربية، وتدرّب مع أشباحك حتى تصبح أسرع.</p>
+        </div>
+        <div class="hero-stats">
+          <div class="mini"><b id="homeBest">0</b><span>أفضل سرعة</span></div>
+          <div class="mini"><b id="homeAcc">0٪</b><span>دقة</span></div>
+          <div class="mini"><b id="homeRaces">0</b><span>سباق</span></div>
+        </div>
+      </div>
+
+      <div class="quick-grid">
+        <button class="tile tile-primary" data-go="quick" data-diff="medium">
+          <span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4.5h11l-1.7 3.3a1 1 0 0 0 0 .9l1.7 3.3H5z"/><path d="M7.2 7.2h2.1M11.2 7.2h2.1M9.2 10h2.1M13.2 10h2.1"/></svg></span>
+          <span class="tile-title">سباق سريع</span>
+          <span class="tile-desc">نص عشوائي وابدأ فورًا</span>
+        </button>
+        <button class="tile" data-go="daily">
+          <span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="5.2" width="17.6" height="15.6" rx="3.2"/><path d="M8 3v4M16 3v4M3.2 10h17.6"/><path d="M7.6 13.6h3M13.4 13.6h3M7.6 17h3"/></svg></span>
+          <span class="tile-title">تحدي اليوم</span>
+          <span class="tile-desc" id="dailyDesc">نص واحد لكل الناس اليوم</span>
+        </button>
+        <button class="tile" data-go="lessons">
+          <span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.4A2.4 2.4 0 0 1 6.4 3H19v15H6.4A2.4 2.4 0 0 0 4 20.4z"/><path d="M4 20.4A2.4 2.4 0 0 1 6.4 18H19v3H6.4"/><path d="M8.6 7.4h6.4"/></svg></span>
+          <span class="tile-title">الدروس</span>
+          <span class="tile-desc" id="lessonDesc">منهج متدرّج من الحروف إلى الفقرات</span>
+        </button>
+        <button class="tile" data-go="ghosts">
+          <span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 20.4v-8.8a7.4 7.4 0 0 1 14.8 0v8.8l-2.6-1.9-2.5 1.9-2.4-1.9-2.4 1.9-2.5-1.9z"/><circle cx="9.6" cy="10.6" r=".9" fill="currentColor" stroke="none"/><circle cx="14.4" cy="10.6" r=".9" fill="currentColor" stroke="none"/></svg></span>
+          <span class="tile-title">أشباحي</span>
+          <span class="tile-desc" id="ghostDesc">تسابق مع أفضل نتائجك</span>
+        </button>
+      </div>
+
+      <div class="card continue-card" id="continueCard" hidden>
+        <div class="cc-left">
+          <span class="cc-label">تابع من حيث توقفت</span>
+          <span class="cc-title" id="ccTitle">—</span>
+        </div>
+        <button class="btn btn-sm" id="ccBtn">ابدأ الدرس</button>
+      </div>
+
+      <div class="card daily-strip" id="dailyStrip">
+        <div class="ds-right">
+          <div class="ds-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.6 2.2c.5 2.2-.4 3.5-1.6 4.7-1.4 1.4-3 2.8-3 5.6a4.9 4.9 0 0 0 2.3 4.2c-.3-1.9.3-3.4 1.5-4.8.2 1.6 1.2 2.3 2 3.1.7.7 1.1 1.4 1.1 2.4a4 4 0 0 0 1.6-3.3c0-1.7-.7-3.2-1.5-4.6-.9-1.6-1.9-3.2-2.4-5.6-.2-1-.4-1.7 0-1.7z"/></svg></div>
+          <div>
+            <div class="ds-title">سلسلة <b id="dsStreak">0</b> يوم</div>
+            <div class="ds-sub" id="dsSub">أكمل تحدي اليوم لتحافظ على السلسلة</div>
+          </div>
+        </div>
+        <div class="ds-days" id="dsDays"></div>
+      </div>
+
+      <div class="card tip-card">
+        <span class="tip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.2.9 2h5.2c0-.8.3-1.5.9-2A6 6 0 0 0 12 3z"/></svg></span>
+        <p id="tipText">—</p>
+      </div>
+
+      <button class="install-btn" id="installBtn" hidden>ثبّت التطبيق على شاشتك</button>
+    </section>
+
+    <!-- ============ الدروس ============ -->
+    <section class="view" id="view-lessons">
+      <div class="view-head">
+        <h2>منهج التعلّم</h2>
+        <p>أكمل كل درس لتفتح الذي بعده. النجمة الثالثة تحتاج سرعة ودقة معًا.</p>
+      </div>
+      <div id="unitsList" class="units"></div>
+    </section>
+
+    <!-- ============ الأشباح ============ -->
+    <section class="view" id="view-ghosts">
+      <div class="view-head">
+        <h2>أشباحي</h2>
+        <p>كل نتيجة سجّلتها أصبحت شبحًا يسبقك على نفس النص. تسابق معه وحاول أن تتجاوزه.</p>
+      </div>
+      <div id="ghostList" class="ghost-list"></div>
+    </section>
+
+    <!-- ============ الإحصائيات ============ -->
+    <section class="view" id="view-stats">
+      <div class="view-head">
+        <h2>إحصائياتي</h2>
+        <p>كل الأرقام محفوظة على جهازك فقط.</p>
+      </div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="card">
+        <h3 class="card-h">أفضل النتائج</h3>
+        <div id="bestList" class="best-list"></div>
+      </div>
+      <div class="card">
+        <h3 class="card-h">أوسمتي</h3>
+        <div id="badgeGrid" class="badge-grid"></div>
+      </div>
+      <div class="card chart-card">
+        <h3 class="card-h">تطور السرعة</h3>
+        <canvas id="progressChart" height="180"></canvas>
+      </div>
+    </section>
+
+    <!-- ============ الإعدادات ============ -->
+    <section class="view" id="view-settings">
+      <div class="view-head"><h2>الإعدادات</h2></div>
+      <div class="card settings-card">
+        <label class="row">
+          <span>اسمك في بطاقة النتائج</span>
+          <input id="setName" class="input" type="text" maxlength="24" placeholder="اكتب اسمك" />
+        </label>
+        <label class="row">
+          <span>الصوت</span>
+          <input id="setSound" type="checkbox" class="switch" />
+        </label>
+        <label class="row">
+          <span>لوحة المفاتيح على الشاشة</span>
+          <input id="setKeyboard" type="checkbox" class="switch" />
+        </label>
+        <label class="row">
+          <span>الشبح في السباق السريع</span>
+          <input id="setGhost" type="checkbox" class="switch" />
+        </label>
+        <label class="row">
+          <span>حجم نص السباق</span>
+          <input id="setFont" type="range" min="0.85" max="1.35" step="0.05" class="range" />
+        </label>
+        <label class="row">
+          <span>المظهر الفاتح</span>
+          <input id="setLight" type="checkbox" class="switch" />
+        </label>
+      </div>
+      <div class="card">
+        <h3 class="card-h">بياناتي</h3>
+        <div class="btn-row">
+          <button class="btn btn-ghost btn-sm" id="btnExport">تصدير نسخة</button>
+          <button class="btn btn-ghost btn-sm" id="btnImport">استيراد نسخة</button>
+          <button class="btn btn-danger btn-sm" id="btnReset">حذف كل البيانات</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json" hidden />
+      </div>
+      <div class="card about-card">
+        <h3 class="card-h">عن التطبيق</h3>
+        <p>سباق الكتابة تطبيق مجاني بالكامل، يعمل بلا إنترنت بعد أول زيارة، ولا يرسل بياناتك إلى أي مكان. كل ما تكتبه يُحسب على جهازك ويُحفظ فيه فقط.</p>
+        <p class="muted">الإصدار ١.٠ — يعمل على أي متصفح حديث، ويثبَّت على أندرويد من قائمة المتصفح.</p>
+      </div>
+    </section>
+
+    <!-- ============ السباق ============ -->
+    <section class="view view-race" id="view-race">
+      <div class="race-top">
+        <button class="icon-btn" id="btnQuit" title="خروج">✕</button>
+        <div class="race-mode" id="raceMode">سباق سريع</div>
+        <div class="race-timer" id="raceTimer">0:00</div>
+      </div>
+
+      <div class="track" id="track">
+        <div class="track-inner">
+          <div class="lane lane-ghost" id="laneGhost">
+            <div class="lane-tag">شبح</div>
+            <div class="car car-ghost" id="carGhost">
+              <div class="car-body"></div><div class="car-wheel w1"></div><div class="car-wheel w2"></div>
+            </div>
+            <span class="ghost-label" id="ghostLabel">—</span>
+          </div>
+          <div class="lane lane-player">
+            <div class="lane-tag">أنت</div>
+            <div class="car car-player" id="carPlayer">
+              <div class="car-body"></div><div class="car-wheel w1"></div><div class="car-wheel w2"></div>
+            </div>
+          </div>
+          <div class="finish" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="race-stats">
+        <div class="rs"><b id="rsWpm">0</b><span>كلمة/دقيقة</span></div>
+        <div class="rs"><b id="rsAcc">100%</b><span>دقة</span></div>
+        <div class="rs"><b id="rsProg">0%</b><span>تقدم</span></div>
+      </div>
+
+      <div class="type-wrap" id="typeWrap">
+        <div class="type-text" id="typeText" aria-live="polite"></div>
+        <div class="caret" id="caret"></div>
+        <div class="countdown" id="countdown" hidden><span>3</span></div>
+      </div>
+
+      <div class="kb" id="kb" aria-hidden="true"></div>
+
+      <div class="race-hint" id="raceHint">اضغط على النص ثم اكتب</div>
+    </section>
+
+    <!-- ============ النتيجة ============ -->
+    <section class="view view-result" id="view-result">
+      <div class="result-card" id="resultCard">
+        <div class="res-head">
+          <span class="res-mode" id="resMode">سباق سريع</span>
+          <span class="res-date" id="resDate"></span>
+        </div>
+        <div class="res-big">
+          <div class="res-wpm"><b id="resWpm">0</b><span>كلمة في الدقيقة</span></div>
+          <div class="res-side">
+            <div><b id="resAcc">0٪</b><span>دقة</span></div>
+            <div><b id="resTime">0ث</b><span>الوقت</span></div>
+          </div>
+        </div>
+        <div class="res-stars" id="resStars"></div>
+        <div class="res-flags" id="resFlags"></div>
+        <div class="res-ghost" id="resGhost" hidden></div>
+        <div class="res-name" id="resName"></div>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn btn-primary" id="btnAgain">أعد السباق</button>
+        <button class="btn btn-ghost" id="btnShare">شارك بطاقتك</button>
+        <button class="btn btn-ghost" id="btnNext">التالي</button>
+      </div>
+      <div class="share-preview" id="sharePreview" hidden>
+        <img id="shareImg" alt="بطاقة النتيجة" />
+        <div class="btn-row">
+          <a class="btn btn-primary btn-sm" id="shareDownload" download="sabaaq-result.png">تنزيل الصورة</a>
+          <button class="btn btn-ghost btn-sm" id="shareNative">مشاركة</button>
+          <button class="btn btn-ghost btn-sm" id="shareCopy">نسخ النص</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="tab active" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 10.6 12 3.4l8.2 7.2"/><path d="M6.4 9.6V20h11.2V9.6"/><path d="M10 20v-4.6h4V20"/></svg><span>الرئيسية</span></button>
+    <button class="tab" data-go="lessons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.4A2.4 2.4 0 0 1 6.4 3H19v15H6.4A2.4 2.4 0 0 0 4 20.4z"/><path d="M4 20.4A2.4 2.4 0 0 1 6.4 18H19v3H6.4"/><path d="M8.6 7.4h6.4"/></svg><span>الدروس</span></button>
+    <button class="tab" data-go="ghosts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 20.4v-8.8a7.4 7.4 0 0 1 14.8 0v8.8l-2.6-1.9-2.5 1.9-2.4-1.9-2.4 1.9-2.5-1.9z"/><circle cx="9.6" cy="10.6" r=".9" fill="currentColor" stroke="none"/><circle cx="14.4" cy="10.6" r=".9" fill="currentColor" stroke="none"/></svg><span>أشباحي</span></button>
+    <button class="tab" data-go="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3.6V20h16.4"/><path d="M8.2 16.4v-4.2M12 16.4V7.8M15.8 16.4v-6"/></svg><span>إحصائياتي</span></button>
+    <button class="tab" data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.8v2.3M12 18.9v2.3M4.1 7.4l2 1.1M17.9 15.5l2 1.1M4.1 16.6l2-1.1M17.9 8.5l2-1.1"/></svg><span>الإعدادات</span></button>
+  </nav>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+</div>
+
+<textarea id="type-input" class="type-input" dir="rtl" autocomplete="off" autocorrect="off"
+  autocapitalize="off" spellcheck="false" aria-label="مربع الكتابة" tabindex="0"></textarea>
+<canvas id="shareCanvas" width="1080" height="1350" hidden></canvas>
+<div class="modal" id="modal" hidden>
+  <div class="modal-box">
+    <h3 id="modalTitle">—</h3>
+    <p id="modalText">—</p>
+    <div class="btn-row" id="modalActions"></div>
+  </div>
+</div>
+<script src="content.js"></script>
+<script src="core.js"></script>
+<script src="ui.js"></script>
+<script src="race.js"></script>
+<script src="init.js"></script>
+</body>
+</html>

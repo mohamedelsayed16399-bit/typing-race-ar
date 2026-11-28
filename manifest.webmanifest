@@ -1,0 +1,23 @@
+{
+  "name": "سباق الكتابة — تعلّم الطباعة العربية",
+  "short_name": "سباق الكتابة",
+  "description": "تدرّب على الكتابة بالعربية: دروس متدرجة، تحدٍ يومي، وأشباح تتسابق معها.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070b14",
+  "theme_color": "#0a0f1e",
+  "categories": ["education", "productivity", "games"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "سباق سريع", "short_name": "سباق", "url": "./index.html?go=quick" },
+    { "name": "تحدي اليوم", "short_name": "تحدي", "url": "./index.html?go=daily" }
+  ]
+}
