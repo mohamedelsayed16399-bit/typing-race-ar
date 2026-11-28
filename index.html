@@ -87,6 +87,13 @@
         </button>
       </div>
 
+      <div class="diff-row" id="diffRow">
+        <span class="diff-label">صعوبة السباق السريع</span>
+        <button class="diff-chip" data-diff="easy">سهل</button>
+        <button class="diff-chip active" data-diff="medium">متوسط</button>
+        <button class="diff-chip" data-diff="hard">متقدم</button>
+      </div>
+
       <div class="card continue-card" id="continueCard" hidden>
         <div class="cc-left">
           <span class="cc-label">تابع من حيث توقفت</span>
@@ -209,6 +216,7 @@
       <div class="race-top">
         <button class="icon-btn" id="btnQuit" title="خروج">✕</button>
         <div class="race-mode" id="raceMode">سباق سريع</div>
+        <div class="race-target" id="raceTarget" hidden>الهدف <b id="raceTargetVal">0</b></div>
         <div class="race-timer" id="raceTimer">0:00</div>
       </div>
 

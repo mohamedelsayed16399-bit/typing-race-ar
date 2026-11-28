@@ -114,6 +114,12 @@
 
     // الواجهة
     $("#raceMode").textContent = R.title;
+    if (cfg.target) {
+      $("#raceTarget").hidden = false;
+      $("#raceTargetVal").textContent = App.toAr(cfg.target);
+    } else {
+      $("#raceTarget").hidden = true;
+    }
     $("#raceTimer").textContent = "0:00";
     $("#rsWpm").textContent = "0";
     $("#rsAcc").textContent = "100%";
@@ -525,6 +531,7 @@
     if (run.ghostWin) flags.push({ t: "غلبت شبحك", gold: true });
     if (run.mode === "daily") flags.push({ t: "تحدي اليوم مكتمل", gold: true });
     if (run.mode === "lesson" && stars === 3) flags.push({ t: "درس متقن" });
+    if (run.mode === "lesson" && R && R.targetWpm && run.wpm >= R.targetWpm && stars < 3) flags.push({ t: "تجاوزت الهدف" });
     $("#resFlags").innerHTML = flags.map(function (f) {
       return '<span class="flag' + (f.gold ? " gold" : "") + '">' + f.t + "</span>";
     }).join("");

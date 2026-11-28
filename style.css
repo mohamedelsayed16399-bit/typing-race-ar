@@ -442,3 +442,13 @@ body.in-race .app{padding-top:8px}
   background:rgba(251,113,133,.1);border:1px solid rgba(251,113,133,.3);color:#ffb3bf}
 .weak-l small{font-size:.55rem;color:var(--muted);font-weight:700}
 html[data-theme="light"] .weak-l{color:#be123c}
+
+/* ===== اختيار الصعوبة والهدف ===== */
+.diff-row{display:flex;align-items:center;gap:6px;margin:-2px 0 14px;padding:0 2px}
+.diff-label{font-size:.72rem;color:var(--muted);font-weight:700;margin-inline-end:auto}
+.diff-chip{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:999px;
+  padding:6px 12px;font-size:.72rem;font-weight:800;color:var(--muted);transition:.14s}
+.diff-chip.active{background:rgba(34,211,238,.16);border-color:rgba(34,211,238,.45);color:var(--cyan)}
+.race-target{font-size:.7rem;font-weight:800;color:var(--amber);background:rgba(245,158,11,.12);
+  border:1px solid rgba(245,158,11,.3);padding:5px 10px;border-radius:999px;white-space:nowrap}
+.race-target b{font-weight:900}

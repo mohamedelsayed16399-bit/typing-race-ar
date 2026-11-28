@@ -83,6 +83,11 @@
     var tipIdx = Math.floor(Date.now() / 86400000) % window.CONTENT.tips.length;
     $("#tipText").textContent = window.CONTENT.tips[tipIdx];
 
+    var diff = D.settings.diff || "medium";
+    App.$$("#diffRow .diff-chip").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-diff") === diff);
+    });
+
     var gCount = Object.keys(D.ghosts).length;
     $("#ghostDesc").textContent = gCount ? App.toAr(gCount) + " شبح جاهز للتسابق" : "تسابق مع أفضل نتائجك";
     $("#soundIcon").innerHTML = D.settings.sound ? SVG_SOUND : SVG_MUTE;
@@ -400,7 +405,7 @@
       el.addEventListener("click", function () {
         var go = el.getAttribute("data-go");
         if (go === "quick") {
-          App.startQuick(el.getAttribute("data-diff") || "medium");
+          App.startQuick(App.D.settings.diff || "medium");
         } else if (go === "daily") {
           App.startDaily();
         } else {
@@ -408,6 +413,15 @@
         }
       });
     });
+    App.$$("#diffRow .diff-chip").forEach(function (b) {
+      b.addEventListener("click", function () {
+        App.D.settings.diff = b.getAttribute("data-diff");
+        App.save();
+        App.$$("#diffRow .diff-chip").forEach(function (x) { x.classList.toggle("active", x === b); });
+        App.audio.click();
+      });
+    });
+
     var wb = $("#btnWeakDrill");
     if (wb) wb.addEventListener("click", function () { App.startWeakDrill(); });
     $("#btnSound").addEventListener("click", function () {
