@@ -172,21 +172,50 @@ window.CONTENT = {
   ]
 };
 
+window.ICO = {
+  ghost: '<path d="M6 20V11a6 6 0 1112 0v9l-3-2-3 2-3-2z"/><circle cx="9.6" cy="10.6" r=".9"/><circle cx="14.4" cy="10.6" r=".9"/>',
+  calendar: '<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 3v4M16 3v4M4 11h16"/>',
+  check: '<circle cx="12" cy="12" r="8"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/>',
+  warn: '<path d="M12 4l8.5 15H3.5z"/><path d="M12 10v4"/><circle cx="12" cy="16.6" r=".7"/>',
+  info: '<circle cx="12" cy="12" r="8"/><path d="M12 11v5"/><circle cx="12" cy="8.2" r=".7"/>',
+  copy: '<rect x="9" y="9" width="10" height="11" rx="2"/><path d="M15 9V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7a2 2 0 002 2h3"/>',
+  ban: '<circle cx="12" cy="12" r="8"/><path d="M6.6 6.6l10.8 10.8"/>',
+  lock: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8.5 10V8a3.5 3.5 0 017 0v2"/>',
+  download: '<path d="M12 4v10"/><path d="M8 11l4 4 4-4"/><path d="M4 19h16"/>',
+  trash: '<path d="M5 7h14"/><path d="M9 7V5h6v2"/><path d="M7 7l1 13h8l1-13"/>',
+  flag: '<path d=\\"M6 3v18\\"/><path d=\\"M6 4h10l-2 3 2 3H6z\\"/>',
+  gauge: '<path d=\\"M4 17a8 8 0 1116 0\\"/><path d=\\"M12 17l4.2-5\\"/>',
+  car: '<path d=\\"M4 16v-3l2-4h12l2 4v3\\"/><path d=\\"M3 16h18\\"/><circle cx=\\"7.5\\" cy=\\"18\\" r=\\"1.6\\"/><circle cx=\\"16.5\\" cy=\\"18\\" r=\\"1.6\\"/>',
+  flame: '<path d=\\"M12 3c3 4 5 6.2 5 9.2A5 5 0 017 12.2C7 10 8 9 9.2 7.8c.2 1.4.9 2.2 1.8 2.4-.2-2.6.2-4.8 1-7.2z\\"/>',
+  bolt: '<path d=\\"M13 2L5 14h6l-1 8 8-12h-6z\\"/>',
+  rocket: '<path d=\\"M12 3c4 2.2 6 6 6 10l-3 3H9l-3-3c0-4 2-7.8 6-10z\\"/><circle cx=\\"12\\" cy=\\"10\\" r=\\"1.7\\"/><path d=\\"M9 16l-2 5 4-2M15 16l2 5-4-2\\"/>',
+  target: '<circle cx=\\"12\\" cy=\\"12\\" r=\\"8\\"/><circle cx=\\"12\\" cy=\\"12\\" r=\\"4\\"/><circle cx=\\"12\\" cy=\\"12\\" r=\\".6\\"/>',
+  diamond: '<path d=\\"M12 3l7 6-7 12L5 9z\\"/><path d=\\"M5 9h14\\"/>',
+  sprout: '<path d=\\"M12 21v-8\\"/><path d=\\"M12 13c0-3.4 2.6-5.4 7-5.4 0 3.6-2.6 5.4-7 5.4z\\"/><path d=\\"M12 14.5c0-3-2.2-4.7-6-4.7 0 3.1 2.2 4.7 6 4.7z\\"/>',
+  tree: '<path d=\\"M12 3l5 6h-3l4 5H6l4-5H7z\\"/><path d=\\"M12 14v7\\"/>',
+  medal: '<circle cx=\\"12\\" cy=\\"15\\" r=\\"5\\"/><path d=\\"M9 10L7 3M15 10l2-7\\"/><path d=\\"M12 12.5l.9 1.9 2 .2-1.5 1.4.4 2-1.8-1-1.8 1 .4-2L9 14.6l2-.2z\\"/>',
+  trophy: '<path d=\\"M8 4h8v5a4 4 0 01-8 0z\\"/><path d=\\"M8 5H5v2a3 3 0 003 3M16 5h3v2a3 3 0 01-3 3\\"/><path d=\\"M12 13v4M9 20h6M10 20v-3h4v3\\"/>',
+  book: '<path d=\\"M4 5h5.5A2.5 2.5 0 0112 7.5V20\\"/><path d=\\"M20 5h-5.5A2.5 2.5 0 0012 7.5V20\\"/>'
+};
+window.TICO = {'\u2705':'check','\u26a0\ufe0f':'warn','\u2139\ufe0f':'info','\U0001F4CB':'copy','\U0001F6AB':'ban','\U0001F512':'lock','\u2b07\ufe0f':'download','\U0001F5D1\ufe0f':'trash','\U0001F389':'spark','\u2705':'check'};
+window.ico = function (name) {
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (window.ICO[name] || "") + "</svg>";
+};
 window.ACHIEVEMENTS = [
-  { id: "first_race", icon: "🏁", title: "أول سباق", desc: "أكملت سباقك الأول." },
-  { id: "wpm20", icon: "🚗", title: "عشرون", desc: "وصلت إلى 20 كلمة في الدقيقة." },
-  { id: "wpm30", icon: "🏎️", title: "ثلاثون", desc: "وصلت إلى 30 كلمة في الدقيقة." },
-  { id: "wpm40", icon: "🔥", title: "أربعون", desc: "وصلت إلى 40 كلمة في الدقيقة." },
-  { id: "wpm50", icon: "⚡", title: "خمسون", desc: "وصلت إلى 50 كلمة في الدقيقة." },
-  { id: "wpm70", icon: "🚀", title: "سبعون", desc: "وصلت إلى 70 كلمة في الدقيقة." },
-  { id: "acc100", icon: "🎯", title: "بلا خطأ", desc: "سباق كامل بدقة 100%." },
-  { id: "acc98", icon: "💎", title: "دقة الماس", desc: "دقة 98% أو أكثر في سباق كامل." },
-  { id: "streak3", icon: "🌱", title: "ثلاثة أيام", desc: "سلسلة 3 أيام في التحدي اليومي." },
-  { id: "streak7", icon: "🌳", title: "أسبوع كامل", desc: "سلسلة 7 أيام في التحدي اليومي." },
-  { id: "races10", icon: "🥉", title: "عشرة سباقات", desc: "أكملت 10 سباقات." },
-  { id: "races50", icon: "🥈", title: "خمسون سباقًا", desc: "أكملت 50 سباقًا." },
-  { id: "races100", icon: "🥇", title: "مئة سباق", desc: "أكملت 100 سباق." },
-  { id: "lessons_all", icon: "📚", title: "أتممت الدروس", desc: "أكملت كل دروس المنهج." },
-  { id: "ghost_win", icon: "👻", title: "غلبت شبحك", desc: "فزت على أفضل نتيجة سابقة لك." },
-  { id: "daily5", icon: "📅", title: "خمسة تحديات", desc: "أكملت 5 تحديات يومية." }
+  { id: "first_race", icon: ico("flag"), title: "أول سباق", desc: "أكملت سباقك الأول." },
+  { id: "wpm20", icon: ico("car"), title: "عشرون", desc: "وصلت إلى 20 كلمة في الدقيقة." },
+  { id: "wpm30", icon: ico("gauge"), title: "ثلاثون", desc: "وصلت إلى 30 كلمة في الدقيقة." },
+  { id: "wpm40", icon: ico("flame"), title: "أربعون", desc: "وصلت إلى 40 كلمة في الدقيقة." },
+  { id: "wpm50", icon: ico("bolt"), title: "خمسون", desc: "وصلت إلى 50 كلمة في الدقيقة." },
+  { id: "wpm70", icon: ico("rocket"), title: "سبعون", desc: "وصلت إلى 70 كلمة في الدقيقة." },
+  { id: "acc100", icon: ico("target"), title: "بلا خطأ", desc: "سباق كامل بدقة 100%." },
+  { id: "acc98", icon: ico("diamond"), title: "دقة الماس", desc: "دقة 98% أو أكثر في سباق كامل." },
+  { id: "streak3", icon: ico("sprout"), title: "ثلاثة أيام", desc: "سلسلة 3 أيام في التحدي اليومي." },
+  { id: "streak7", icon: ico("tree"), title: "أسبوع كامل", desc: "سلسلة 7 أيام في التحدي اليومي." },
+  { id: "races10", icon: ico("medal"), title: "عشرة سباقات", desc: "أكملت 10 سباقات." },
+  { id: "races50", icon: ico("medal"), title: "خمسون سباقًا", desc: "أكملت 50 سباقًا." },
+  { id: "races100", icon: ico("trophy"), title: "مئة سباق", desc: "أكملت 100 سباق." },
+  { id: "lessons_all", icon: ico("book"), title: "أتممت الدروس", desc: "أكملت كل دروس المنهج." },
+  { id: "ghost_win", icon: ico("ghost"), title: "غلبت شبحك", desc: "فزت على أفضل نتيجة سابقة لك." },
+  { id: "daily5", icon: ico("calendar"), title: "خمسة تحديات", desc: "أكملت 5 تحديات يومية." }
 ];

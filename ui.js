@@ -36,7 +36,7 @@
   App.renderHome = function () {
     D = App.D;
     var name = (D.profile.name || "").trim();
-    $("#greetTitle").textContent = name ? "أهلًا " + name + " 👋" : "أهلًا بك في سباق الكتابة";
+    $("#greetTitle").textContent = name ? "أهلًا " + name : "أهلًا بك في سباق الكتابة";
     var lvl = App.level();
     $("#greetSub").innerHTML = "المستوى " + App.toAr(lvl) + " — اكتب أسرع، أخطئ أقل، وتدرّب كل يوم.";
     $("#homeBest").textContent = App.toAr(Math.round(D.stats.bestWpm));
@@ -188,7 +188,7 @@
     var keys = Object.keys(D.ghosts);
     list.innerHTML = "";
     if (!keys.length) {
-      list.innerHTML = '<div class="empty"><span class="e-ico">👻</span>لا يوجد شبح بعد.<br>أكمل أي سباق ليصبح لديك شبح تسابق معه.</div>';
+      list.innerHTML = '<div class="empty"><span class="e-ico">' + ico("ghost") + '</span>لا يوجد شبح بعد.<br>أكمل أي سباق ليصبح لديك شبح تسابق معه.</div>';
       return;
     }
     keys.sort(function (a, b) { return (D.ghosts[b].date || 0) - (D.ghosts[a].date || 0); });
@@ -197,7 +197,7 @@
       var item = document.createElement("button");
       item.className = "ghost-item";
       item.innerHTML =
-        '<div class="gi-ico">👻</div>' +
+        '<div class="gi-ico">' + ico("ghost") + '</div>' +
         '<div class="gi-body"><div class="gi-title">' + (g.title || "سباق") + "</div>" +
         '<div class="gi-sub">' + (g.text || "").slice(0, 46) + (g.text && g.text.length > 46 ? "…" : "") + "</div></div>" +
         '<div class="gi-wpm">' + App.toAr(Math.round(g.wpm)) + "<small>كلمة/د</small></div>";
@@ -241,6 +241,15 @@
       return '<div class="badge' + (D.achievements[a.id] ? " on" : "") + '" title="' + a.desc + '">' +
         a.icon + "<small>" + a.title + "</small></div>";
     }).join("");
+
+    var recent = (D.history || []).slice(-8).reverse();
+    $("#recentList").innerHTML = recent.length
+      ? recent.map(function (r) {
+          return '<div class="recent-row"><span class="rr-title">' + (r.title || "سباق") + '</span>' +
+            '<span class="rr-wpm">' + App.toAr(Math.round(r.wpm)) + '</span>' +
+            '<span class="rr-acc">' + App.toAr(Math.round(r.acc)) + '%</span></div>';
+        }).join("")
+      : '<div class="empty" style="padding:16px">لا سباقات بعد.</div>';
 
     var ke = (D.stats.keyErrors || {});
     var letters = Object.keys(ke).filter(function (k) { return ke[k] > 0; })

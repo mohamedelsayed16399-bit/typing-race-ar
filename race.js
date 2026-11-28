@@ -416,6 +416,7 @@
   /* ---------- النهاية ---------- */
   function finish() {
     R.done = true;
+    try { $("#type-input").blur(); } catch (e) {}
     R.endAt = performance.now();
     cancelAnimationFrame(raf);
     var dur = Math.max(1, R.endAt - R.startAt);

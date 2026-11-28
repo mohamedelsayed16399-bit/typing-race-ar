@@ -162,7 +162,8 @@
     if (!wrap) return;
     var el = document.createElement("div");
     el.className = "toast";
-    el.innerHTML = '<span>' + (icon || "✅") + "</span><span>" + text + "</span>";
+    var ic = (window.TICO && window.TICO[icon]) ? window.ico(window.TICO[icon]) : (icon || "");
+    el.innerHTML = '<span class="t-ico">' + ic + "</span><span>" + text + "</span>";
     wrap.appendChild(el);
     setTimeout(function () {
       el.style.transition = "opacity .35s, transform .35s";
