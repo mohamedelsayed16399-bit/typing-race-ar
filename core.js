@@ -271,6 +271,9 @@
     if (s.bestWpm >= 40) App.unlock("wpm40");
     if (s.bestWpm >= 50) App.unlock("wpm50");
     if (s.bestWpm >= 70) App.unlock("wpm70");
+    if (run && run.mode === "time" && run.wpm >= 30) App.unlock("time30");
+    if (run && run.mode === "time" && run.wpm >= 45) App.unlock("time45");
+    if (D.goals && D.goals.done) App.unlock("goals_all");
     if (run && run.acc >= 100) App.unlock("acc100");
     if (run && run.acc >= 98) App.unlock("acc98");
     if (D.daily.streak >= 3) App.unlock("streak3");

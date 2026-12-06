@@ -1,5 +1,5 @@
 /* سباق الكتابة — عامل الخدمة (عمل بلا إنترنت) */
-var CACHE = "sabaaq-v1.5.0";
+var CACHE = "sabaaq-v1.6.0";
 var ASSETS = [
   "./",
   "./index.html",

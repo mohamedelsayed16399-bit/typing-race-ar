@@ -675,6 +675,19 @@
       }
     }
 
+    var erEl = $("#resErrors");
+    if (erEl) {
+      var ke2 = (R && R.keyErrors) ? R.keyErrors : {};
+      var top = Object.keys(ke2).filter(function (k) { return ke2[k] > 0; })
+        .sort(function (a, b) { return ke2[b] - ke2[a]; }).slice(0, 4);
+      if (top.length) {
+        erEl.hidden = false;
+        erEl.innerHTML = '<span class="re-lbl">أكثر ما أخطأت فيه:</span>' + top.map(function (k) {
+          return '<span class="re-chip">' + k + " ×" + App.toAr(ke2[k]) + "</span>";
+        }).join("");
+      } else erEl.hidden = true;
+    }
+
     var gEl = $("#resGhost");
     if (run.mode === "ghost" || (R && R.ghost)) {
       var gh = R && R.ghost;

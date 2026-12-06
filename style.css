@@ -575,3 +575,10 @@ html[data-theme="light"] .weak-l{color:#be123c}
   background:linear-gradient(180deg,#ffd48a,#f59e0b)}
 html[data-theme="light"] .track.fast::after{opacity:.3;
   background:repeating-linear-gradient(90deg, rgba(30,41,59,.16) 0 2px, transparent 2px 52px)}
+
+/* ===== أخطاء السباق ===== */
+.res-errors{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;
+  margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.re-lbl{font-size:.68rem;font-weight:800;color:var(--muted)}
+.re-chip{font-size:.72rem;font-weight:900;color:#f8a4ae;background:rgba(251,113,133,.14);
+  border:1px solid rgba(251,113,133,.35);border-radius:8px;padding:1px 7px}

@@ -153,6 +153,16 @@
       document.getElementById("countdown").hidden = true;
       App.__type(rg.target);
       setTimeout(function () { App.nav("home"); window.scrollTo(0, 0); }, 300);
+    } else if (what === "errs") {
+      App.startQuick("easy");
+      var re = App.__race();
+      document.getElementById("countdown").hidden = true;
+      var pool = "\u063a\u0638\u0636\u0635\u062b\u0642\u0641";
+      function badAt(t) { for (var bi = 0; bi < pool.length; bi++) if (pool[bi] !== t) return pool[bi]; return pool[0]; }
+      var bad = re.target.slice(0, 6) + badAt(re.target[6]) + re.target.slice(7, 14) + badAt(re.target[14]) + re.target.slice(15);
+      App.__type(bad);
+      App.__type(re.target);
+      
     } else if (what === "lesson") {
       App.startLesson("u2l2");
       var r2 = App.__race();
