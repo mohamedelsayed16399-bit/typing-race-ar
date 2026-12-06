@@ -564,3 +564,14 @@ html[data-theme="light"] .weak-l{color:#be123c}
   .diff-label{flex:1 0 100%;margin:0 0 2px}
   .diff-chip{flex:1 1 0}
 }
+
+/* ===== إحساس السرعة ===== */
+.track::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 2px, transparent 2px 52px);
+  transition:opacity .35s}
+.track.fast::after{opacity:.55;animation:speedLines var(--speed-dur,.6s) linear infinite}
+@keyframes speedLines{from{background-position:0 0}to{background-position:-52px 0}}
+.car-player.hot .car-body{box-shadow:0 6px 22px rgba(245,158,11,.55), inset 0 -4px 0 rgba(0,0,0,.18);
+  background:linear-gradient(180deg,#ffd48a,#f59e0b)}
+html[data-theme="light"] .track.fast::after{opacity:.3;
+  background:repeating-linear-gradient(90deg, rgba(30,41,59,.16) 0 2px, transparent 2px 52px)}

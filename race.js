@@ -453,6 +453,7 @@
       $("#rsWpm").textContent = App.toAr(wpm);
       $("#rsAcc").textContent = App.toAr(App.clamp(acc, 0, 100)) + "%";
       var prog = R.pos / R.target.length;
+      speedFeel(wpm);
       if (R.limitMs) {
         $("#rsProg").textContent = App.toAr(wordIndexAt(R.pos));
       } else {
@@ -476,6 +477,20 @@
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
+  }
+
+  var lastFast = false;
+  function speedFeel(wpm) {
+    var track = $("#track");
+    if (!track) return;
+    var fast = wpm >= 35 && !R.done;
+    if (fast !== lastFast) { track.classList.toggle("fast", fast); lastFast = fast; }
+    if (fast) {
+      var dur = Math.max(0.28, Math.min(1.1, 60 / Math.max(35, wpm)));
+      track.style.setProperty("--speed-dur", dur.toFixed(2) + "s");
+    }
+    var car = $("#carPlayer");
+    if (car) car.classList.toggle("hot", !!(R && R.combo >= 15));
   }
 
   function moveCar(car, p) {
@@ -685,6 +700,7 @@
       if (r.mode === "lesson") App.startLesson(r.lessonId);
       else if (r.mode === "daily") App.startDaily();
       else if (r.mode === "ghost") App.startGhostRace(r.key);
+      else if (r.mode === "time") App.startTimeAttack();
       else if (r.mode === "drill") App.startRace({ mode: "drill", title: r.title, text: r.text, key: r.key });
       else App.startRace({ mode: "quick", title: r.title, text: r.text, key: r.key });
     });
