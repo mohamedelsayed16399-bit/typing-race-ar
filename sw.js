@@ -1,5 +1,5 @@
 /* سباق الكتابة — عامل الخدمة (عمل بلا إنترنت) */
-var CACHE = "sabaaq-v1.0.0";
+var CACHE = "sabaaq-v1.0.1";
 var ASSETS = [
   "./",
   "./index.html",
@@ -11,7 +11,8 @@ var ASSETS = [
   "./init.js",
   "./manifest.webmanifest",
   "./icon-192.png",
-  "./icon-512.png"
+  "./icon-512.png",
+  "./maskable-512.png"
 ];
 
 self.addEventListener("install", function (e) {
