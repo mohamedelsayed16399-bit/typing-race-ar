@@ -157,6 +157,7 @@
     var banner = $("#timeBanner");
     if (banner) banner.textContent = R.limitMs ? "اكتب بسرعة — ينتهي السباق عند نهاية الدقيقة" : "";
     $("#raceHint").textContent = "اضغط على النص ثم اكتب";
+    var cb0 = $("#comboBadge"); if (cb0) cb0.hidden = true;
     $("#carPlayer").style.right = "0px";
     $("#carGhost").style.right = "0px";
     $("#laneGhost").style.visibility = R.ghost ? "visible" : "hidden";
@@ -375,6 +376,19 @@
     return n;
   }
 
+  function updateCombo() {
+    var b = $("#comboBadge");
+    if (!b) return;
+    if (!R || R.done || R.combo < 4) { b.hidden = true; return; }
+    b.hidden = false;
+    $("#comboNum").textContent = App.toAr(R.combo);
+    b.classList.toggle("hot", R.combo >= 15);
+    b.classList.remove("pop");
+    void b.offsetWidth;
+    b.classList.add("pop");
+    if (R.combo % 10 === 0) App.audio.combo(R.combo);
+  }
+
   function onInput() {
     if (!R || R.done) return;
     var ta = $("#type-input");
@@ -399,8 +413,10 @@
         if (ok) {
           R.combo++;
           if (R.combo > R.maxCombo) R.maxCombo = R.combo;
+          updateCombo();
         } else {
           R.errors++; R.combo = 0; hadError = true;
+          updateCombo();
           var exp = R.target[i];
           if (exp && exp !== " ") R.keyErrors[exp] = (R.keyErrors[exp] || 0) + 1;
         }
@@ -519,6 +535,9 @@
   App.saveRun = function (run, race) {
     var D = App.D, s = D.stats;
     var prevBest = s.bestWpm;
+    var modePrev = 0;
+    (D.history || []).forEach(function (h) { if (h.mode === run.mode && h.wpm > modePrev) modePrev = h.wpm; });
+    run.prevModeBest = modePrev;
     s.finished++;
     s.totalMs += run.ms;
     s.totalChars += run.chars;
@@ -618,6 +637,23 @@
     $("#resFlags").innerHTML = flags.map(function (f) {
       return '<span class="flag' + (f.gold ? " gold" : "") + '">' + f.t + "</span>";
     }).join("");
+
+    var cmp = $("#resCompare");
+    if (cmp) {
+      var pb = run.prevModeBest || 0;
+      cmp.className = "res-compare";
+      if (!pb) {
+        cmp.textContent = "أول نتيجة لك في هذا الوضع";
+      } else if (run.wpm > pb) {
+        cmp.textContent = "أفضل من ذي قبل بـ " + App.toAr(run.wpm - pb) + " كلمة/دقيقة";
+        cmp.classList.add("up");
+      } else if (run.wpm === pb) {
+        cmp.textContent = "مثل أفضل نتيجة لك في هذا الوضع";
+      } else {
+        cmp.textContent = "أقل من أفضل نتيجة بـ " + App.toAr(pb - run.wpm) + " كلمة/دقيقة";
+        cmp.classList.add("down");
+      }
+    }
 
     var gEl = $("#resGhost");
     if (run.mode === "ghost" || (R && R.ghost)) {

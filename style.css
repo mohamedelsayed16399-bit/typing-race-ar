@@ -253,7 +253,8 @@ html[data-theme="light"] .btn-danger{color:#be123c}
 .view-race{padding-bottom:10px}
 .race-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px}
 .race-mode{font-size:.78rem;font-weight:800;color:var(--cyan);background:rgba(34,211,238,.1);
-  border:1px solid rgba(34,211,238,.25);padding:6px 12px;border-radius:999px}
+  border:1px solid rgba(34,211,238,.25);padding:6px 12px;border-radius:999px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}
 .race-timer{font-variant-numeric:tabular-nums;font-weight:900;font-size:1rem;color:var(--muted)}
 
 .track{position:relative;border-radius:18px;overflow:hidden;margin-bottom:12px;
@@ -364,6 +365,22 @@ body.kb-open .app{padding-bottom:8px}
 .view-race.time-mode .time-banner{display:block;border-radius:14px;border:1px solid var(--line);
   background:linear-gradient(90deg, rgba(245,158,11,.16), rgba(34,211,238,.1));
   padding:9px 12px;margin-bottom:10px;font-size:.74rem;font-weight:800;color:var(--muted);text-align:center}
+
+
+/* ===== عدّاد التتابع ===== */
+.combo{display:flex;align-items:baseline;gap:4px;flex:0 0 auto;
+  padding:2px 8px;border-radius:999px;border:1px solid rgba(34,211,238,.45);
+  background:rgba(34,211,238,.16);color:#7de7f7;font-weight:900;line-height:1.4;
+  box-shadow:0 0 16px rgba(34,211,238,.25);pointer-events:none}
+.combo b{font-size:.84rem}
+.combo span{font-size:.55rem;font-weight:800;opacity:.8}
+.combo.hot{border-color:rgba(245,158,11,.6);background:rgba(245,158,11,.2);color:#ffd48a;
+  box-shadow:0 0 20px rgba(245,158,11,.35)}
+.combo.pop{animation:comboPop .22s ease}
+@keyframes comboPop{0%{transform:scale(1)}45%{transform:scale(1.28)}100%{transform:scale(1)}}
+.res-compare{font-size:.74rem;font-weight:800;color:var(--muted);margin-top:8px;text-align:center}
+.res-compare.up{color:#7ef0b0}
+.res-compare.down{color:#f8a4ae}
 
 /* ===== النتيجة ===== */
 .view-result{padding-top:6px}

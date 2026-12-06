@@ -160,6 +160,7 @@
       [523, 659, 784, 1046].forEach(function (f, i) { App.audio.tone(f, 0.3, "triangle", 0.06, i * 0.11); });
     },
     lose: function () { [420, 330].forEach(function (f, i) { App.audio.tone(f, 0.22, "sine", 0.05, i * 0.14); }); },
+    combo: function (n) { App.audio.tone(620 + Math.min(n, 40) * 16, 0.07, "triangle", 0.05); },
     badge: function () {
       [784, 988, 1318].forEach(function (f, i) { App.audio.tone(f, 0.25, "sine", 0.055, i * 0.09); });
     }
