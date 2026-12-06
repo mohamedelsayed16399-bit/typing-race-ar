@@ -164,6 +164,13 @@
       var uniq = {};
       texts.forEach(function (t) { uniq[t] = 1; });
       document.title = "FRESH " + Object.keys(uniq).length + "/" + texts.length;
+    } else if (what === "record") {
+      App.D.stats.finished = 5;
+      App.D.stats.bestWpm = 20;
+      App.startQuick("easy");
+      var rr2 = App.__race();
+      document.getElementById("countdown").hidden = true;
+      App.__type(rr2.target);
     } else if (what === "errs") {
       App.startQuick("easy");
       var re = App.__race();

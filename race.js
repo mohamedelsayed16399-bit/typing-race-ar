@@ -660,6 +660,8 @@
       return '<span class="s' + (stars >= n ? " on" : "") + '">★</span>';
     }).join("");
 
+    var rb = $("#resRibbon");
+    if (rb) rb.hidden = !(run.newRecord && D.stats.finished > 1);
     var flags = [];
     if (run.newRecord && D.stats.finished > 1) flags.push({ t: "رقم قياسي شخصي", gold: true });
     if (run.acc === 100) flags.push({ t: "بلا خطأ" });

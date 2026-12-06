@@ -612,3 +612,9 @@ html[data-theme="light"] .wh-l{color:#b03a4a}
   .combo b{font-size:.78rem}
   .combo span{display:none}
 }
+
+/* شريط الرقم القياسي */
+.res-ribbon{margin:-6px -20px 14px;padding:8px 12px;text-align:center;font-weight:900;font-size:.8rem;
+  color:#3b2500;background:linear-gradient(90deg,#f7c85a,#ffe9a8,#f7c85a);
+  background-size:200% 100%;animation:ribbonShine 2.4s linear infinite;letter-spacing:.2px}
+@keyframes ribbonShine{from{background-position:0 0}to{background-position:200% 0}}
