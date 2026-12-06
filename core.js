@@ -45,11 +45,18 @@
   App.clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 
   /* ---------- الحالة الافتراضية ---------- */
+  function isSmallScreen() {
+    try {
+      if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return true;
+      return window.innerWidth <= 600;
+    } catch (e) { return false; }
+  }
+  App.isSmallScreen = isSmallScreen;
   function defaults() {
     return {
-      v: 1,
+      v: 2,
       profile: { name: "", created: Date.now() },
-      settings: { sound: true, keyboard: true, ghost: true, font: 1, light: false },
+      settings: { sound: true, keyboard: !isSmallScreen(), ghost: true, font: 1, light: false, kbUserSet: false },
       stats: {
         races: 0, finished: 0, totalMs: 0, totalChars: 0,
         keystrokes: 0, errors: 0,
@@ -76,6 +83,8 @@
         D.stats = Object.assign(defaults().stats, parsed.stats || {});
         D.daily = Object.assign(defaults().daily, parsed.daily || {});
         D.profile = Object.assign(defaults().profile, parsed.profile || {});
+        // على الهواتف: لوحة الحروف المساعدة مغلقة افتراضيًا إلا لو المستخدم اختار بنفسه
+        if (!D.settings.kbUserSet) D.settings.keyboard = !isSmallScreen();
       }
     } catch (e) { console.warn("تعذّر تحميل البيانات", e); }
     App.D = D;

@@ -50,6 +50,7 @@ b{font-weight:800}
 
 .app{
   max-width:660px;
+  min-height:var(--vvh,100dvh);
   margin:0 auto;
   padding:0 14px calc(78px + env(safe-area-inset-bottom));
   min-height:100dvh;
@@ -320,6 +321,30 @@ html[data-theme="light"] .track{background:linear-gradient(180deg,#dfe8f6,#eef3f
 
 .type-input{position:fixed;bottom:0;left:0;width:1px;height:1px;opacity:.01;border:0;padding:0;
   font-size:16px;color:transparent;background:transparent;z-index:-1}
+
+
+/* ===== لوحة الحروف على الهاتف + لوحة مفاتيح النظام ===== */
+.kb-toggle{display:none;align-items:center;justify-content:center;gap:7px;width:100%;
+  margin-top:10px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(255,255,255,.04);color:var(--muted);font-size:.72rem;font-weight:800}
+.kb-toggle svg{width:16px;height:16px}
+.kb-toggle[aria-pressed="true"]{color:var(--cyan);border-color:rgba(34,211,238,.4);background:rgba(34,211,238,.1)}
+@media (max-width:600px){
+  body:not(.kb-on) .kb{display:none}
+  .kb-toggle{display:flex}
+}
+/* تكيّف مع لوحة مفاتيح الجهاز: نصّ أكبر مساحة، ومسار السباق يتوارى */
+body.kb-open .track{display:none}
+body.kb-open .race-top{margin:2px 0 6px}
+body.kb-open .race-stats{margin-bottom:8px}
+body.kb-open .rs{padding:6px 4px}
+body.kb-open .rs b{font-size:.95rem}
+body.kb-open .type-wrap{min-height:120px;padding:12px 12px;border-radius:16px}
+body.kb-open .type-text{line-height:1.95;max-height:min(46vh,230px)}
+body.kb-open .race-hint{display:none}
+body.kb-open .kb{display:none}
+body.kb-open .kb-toggle{margin-top:6px;padding:7px}
+body.kb-open .app{padding-bottom:8px}
 
 /* ===== النتيجة ===== */
 .view-result{padding-top:6px}

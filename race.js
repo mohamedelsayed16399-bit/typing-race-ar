@@ -107,7 +107,8 @@
       ghostWin: false,
       targetWpm: cfg.target || 0,
       lastSample: 0,
-      lastClickAt: 0
+      lastClickAt: 0,
+      armed: false
     };
     if (cfg.mode === "quick" && !App.D.settings.ghost) R.ghost = null;
     if (cfg.mode === "lesson" || cfg.mode === "daily") R.ghost = ghost;
@@ -142,6 +143,15 @@
     App.nav("race");
     App.applySettings();
     paint();
+    document.body.classList.toggle("kb-on", !!App.D.settings.keyboard);
+    var kbB = $("#btnKb");
+    if (kbB) {
+      kbB.setAttribute("aria-pressed", App.D.settings.keyboard ? "true" : "false");
+      var lb = $("#btnKbLabel");
+      if (lb) lb.textContent = App.D.settings.keyboard ? "إخفاء لوحة الحروف" : "لوحة الحروف";
+    }
+    focusInput();
+    if (App.syncViewport) App.syncViewport();
     startCountdown();
   };
 
@@ -155,6 +165,7 @@
       if (!R) return;
       if (i >= seq.length) {
         el.hidden = true;
+        R.armed = true;
         focusInput();
         return;
       }
@@ -177,6 +188,23 @@
     try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); }
     if (R && !R.done && !R.startAt) $("#raceHint").textContent = "اكتب أول حرف لتبدأ";
   }
+
+  /* ---------- تكيّف مع لوحة مفاتيح الجهاز ---------- */
+  function syncViewport() {
+    var vv = window.visualViewport;
+    var h = vv ? Math.round(vv.height) : window.innerHeight;
+    try { document.documentElement.style.setProperty("--vvh", h + "px"); } catch (e) {}
+    var open = !!(vv && vv.height < window.innerHeight - 140);
+    if (document.body) document.body.classList.toggle("kb-open", open);
+    if (R && !R.done) paint();
+  }
+  App.syncViewport = syncViewport;
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", syncViewport);
+    window.visualViewport.addEventListener("scroll", syncViewport);
+  }
+  window.addEventListener("resize", syncViewport);
+  window.addEventListener("orientationchange", function () { setTimeout(syncViewport, 250); });
 
   App.onRaceView = function () {
     if (R && !R.done) {
@@ -319,6 +347,7 @@
   function onInput() {
     if (!R || R.done) return;
     var ta = $("#type-input");
+    if (!R.armed) { if (ta.value) ta.value = ""; return; }
     var v = ta.value;
     if (v.length > R.target.length) { v = v.slice(0, R.target.length); ta.value = v; }
     if (!v.length && !R.startAt) { paint(); return; }
@@ -645,6 +674,20 @@
       if (e.key === "Backspace" && !R.raw.length) e.preventDefault();
     });
     $("#typeWrap").addEventListener("click", function () { focusInput(); });
+    var kbBtn = $("#btnKb");
+    if (kbBtn) kbBtn.addEventListener("click", function () {
+      var on = !document.body.classList.contains("kb-on");
+      document.body.classList.toggle("kb-on", on);
+      App.D.settings.keyboard = on;
+      App.D.settings.kbUserSet = true;
+      App.save();
+      kbBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      var lb = $("#btnKbLabel");
+      if (lb) lb.textContent = on ? "إخفاء لوحة الحروف" : "لوحة الحروف";
+      App.applySettings();
+      if (on) { $("#kb").style.display = "grid"; } else { $("#kb").style.display = "none"; }
+      if (R && !R.done) paint();
+    });
     window.addEventListener("resize", function () { if (R && !R.done) paint(); });
     document.addEventListener("visibilitychange", function () {
       if (document.hidden && R && !R.done && R.startAt) {
@@ -696,6 +739,7 @@
   /* ---------- أدوات الاختبار الآلي ---------- */
   App.__type = function (str) {
     var ta = $("#type-input");
+    if (R) R.armed = true;
     ta.value = str;
     onInput();
   };
