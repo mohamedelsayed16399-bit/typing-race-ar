@@ -67,6 +67,7 @@
       daily: { last: "", streak: 0, best: 0, history: {}, count: 0 },
       achievements: {},
       history: [],
+      seen: {},
       xp: 0,
       goals: { date: "", items: { race: false, lesson: false, time: false }, done: false }
     };

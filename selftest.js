@@ -158,6 +158,12 @@
       App.D.stats.finished = 12;
       App.nav("home");
       window.scrollTo(0, 0);
+    } else if (what === "fresh") {
+      var texts = [];
+      for (var fi = 0; fi < 6; fi++) { App.startQuick("medium"); texts.push(App.__race().text); }
+      var uniq = {};
+      texts.forEach(function (t) { uniq[t] = 1; });
+      document.title = "FRESH " + Object.keys(uniq).length + "/" + texts.length;
     } else if (what === "errs") {
       App.startQuick("easy");
       var re = App.__race();

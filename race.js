@@ -32,7 +32,11 @@
   /* ---------- بدء السباقات ---------- */
   App.startQuick = function (diff) {
     diff = diff || "medium";
-    var pool = window.CONTENT.quick[diff] || window.CONTENT.quick.medium;
+    var all = window.CONTENT.quick[diff] || window.CONTENT.quick.medium;
+    // فضّل النصوص اللي ما كتبهاش قبل كده
+    var seen = App.D.seen || {};
+    var fresh = all.filter(function (t) { return !seen[App.hash(t)]; });
+    var pool = fresh.length ? fresh : all;
     var seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
     var rnd = App.rng(seed);
     var n = diff === "hard" ? 1 : (diff === "easy" ? 2 : 2);
@@ -43,7 +47,10 @@
       while (used[k] && guard++ < 20) k = Math.floor(rnd() * pool.length);
       used[k] = 1;
       parts.push(pool[k]);
+      seen[App.hash(pool[k])] = 1;
     }
+    App.D.seen = seen;
+    App.save();
     var text = parts.join(" ");
     App.startRace({
       mode: "quick",
