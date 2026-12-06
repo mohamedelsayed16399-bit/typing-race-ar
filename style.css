@@ -174,7 +174,9 @@ html[data-theme="light"] .ds-day.on{color:#92400e}
 .lesson.locked .l-ico{background:rgba(255,255,255,.05);border-color:var(--line)}
 .l-body{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
 .l-title{font-weight:800;font-size:.9rem}
-.l-desc{font-size:.72rem;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l-desc{font-size:.72rem;color:var(--muted);font-weight:600;line-height:1.5;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:360px){.l-desc{-webkit-line-clamp:3}}
 .l-stars{display:flex;gap:2px;font-size:.78rem;flex:0 0 auto}
 .l-stars .s{opacity:.22}
 .l-stars .s.on{opacity:1;filter:drop-shadow(0 0 5px rgba(245,158,11,.7))}
@@ -345,6 +347,23 @@ body.kb-open .race-hint{display:none}
 body.kb-open .kb{display:none}
 body.kb-open .kb-toggle{margin-top:6px;padding:7px}
 body.kb-open .app{padding-bottom:8px}
+
+
+/* ===== سباق 60 ثانية ===== */
+.tile-wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;min-height:0;padding:12px 14px;
+  border-color:rgba(245,158,11,.35);
+  background:linear-gradient(120deg, rgba(245,158,11,.14), rgba(255,255,255,.02))}
+.tile-wide .tile-ico{flex:0 0 auto;background:rgba(245,158,11,.2);border-color:rgba(245,158,11,.4)}
+.tile-wide .tile-text{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.tile-wide .tile-title{margin-top:0;font-size:.98rem}
+.tile-go{margin-right:auto;font-size:1.3rem;color:var(--muted);font-weight:900;line-height:1}
+.view-race.time-mode .race-timer{font-size:1.45rem;color:var(--cyan)}
+.view-race.time-mode .race-timer.low{color:var(--red);animation:blink .8s steps(1) infinite}
+.view-race.time-mode .race-top{margin-bottom:8px}
+.time-banner{display:none}
+.view-race.time-mode .time-banner{display:block;border-radius:14px;border:1px solid var(--line);
+  background:linear-gradient(90deg, rgba(245,158,11,.16), rgba(34,211,238,.1));
+  padding:9px 12px;margin-bottom:10px;font-size:.74rem;font-weight:800;color:var(--muted);text-align:center}
 
 /* ===== النتيجة ===== */
 .view-result{padding-top:6px}

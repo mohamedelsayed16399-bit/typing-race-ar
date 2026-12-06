@@ -134,6 +134,13 @@
       App.__race().startAt = performance.now() - 52000;
       App.__type(r.target);
       if (q.get("share") === "1") document.getElementById("btnShare").click();
+    } else if (what === "time") {
+      App.startTimeAttack();
+      var rt = App.__race();
+      document.getElementById("countdown").hidden = true;
+      App.__type(rt.target.slice(0, Math.round(rt.target.length * 0.22)));
+      App.__race().startAt = performance.now() - 58500;
+      document.title = "TIME len=" + rt.target.length + " limit=" + rt.limitMs;
     } else if (what === "lesson") {
       App.startLesson("u2l2");
       var r2 = App.__race();

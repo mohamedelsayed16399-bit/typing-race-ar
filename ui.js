@@ -420,6 +420,8 @@
           App.startQuick(App.D.settings.diff || "medium");
         } else if (go === "daily") {
           App.startDaily();
+        } else if (go === "time") {
+          App.startTimeAttack();
         } else {
           App.nav(go);
         }

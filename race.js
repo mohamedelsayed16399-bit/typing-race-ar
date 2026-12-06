@@ -54,6 +54,28 @@
     });
   };
 
+  /* ---------- سباق 60 ثانية ---------- */
+  App.TIME_LIMIT = 60000;
+  App.startTimeAttack = function () {
+    var pool = (window.CONTENT.timeattack || []).concat(window.CONTENT.quick.medium || []);
+    var seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
+    var rnd = App.rng(seed);
+    var parts = [], len = 0, guard = 0;
+    while (len < 1200 && guard++ < 200) {
+      var p = pool[Math.floor(rnd() * pool.length)];
+      if (!p) break;
+      parts.push(p);
+      len += p.length + 1;
+    }
+    App.startRace({
+      mode: "time",
+      title: "سباق 60 ثانية",
+      text: parts.join(" "),
+      key: "time60",
+      limitMs: App.TIME_LIMIT
+    });
+  };
+
   App.startDaily = function () {
     var t = App.todayKey();
     var rnd = App.rng(parseInt(App.hash("daily-" + t), 36));
@@ -108,8 +130,10 @@
       targetWpm: cfg.target || 0,
       lastSample: 0,
       lastClickAt: 0,
-      armed: false
+      armed: false,
+      limitMs: cfg.limitMs || 0
     };
+    if (cfg.limitMs) R.ghost = null;
     if (cfg.mode === "quick" && !App.D.settings.ghost) R.ghost = null;
     if (cfg.mode === "lesson" || cfg.mode === "daily") R.ghost = ghost;
 
@@ -121,10 +145,17 @@
     } else {
       $("#raceTarget").hidden = true;
     }
-    $("#raceTimer").textContent = "0:00";
+    $("#raceTimer").textContent = R.limitMs ? App.fmtTime(R.limitMs) : "0:00";
+    $("#raceTimer").classList.remove("low");
     $("#rsWpm").textContent = "0";
     $("#rsAcc").textContent = "100%";
-    $("#rsProg").textContent = "0%";
+    $("#rsProg").textContent = R.limitMs ? "0" : "0%";
+    var progLbl = $("#rsProg").nextElementSibling;
+    if (progLbl) progLbl.textContent = R.limitMs ? "كلمة" : "تقدم";
+    $("#view-race").classList.toggle("time-mode", !!R.limitMs);
+    $("#track").hidden = !!R.limitMs;
+    var banner = $("#timeBanner");
+    if (banner) banner.textContent = R.limitMs ? "اكتب بسرعة — ينتهي السباق عند نهاية الدقيقة" : "";
     $("#raceHint").textContent = "اضغط على النص ثم اكتب";
     $("#carPlayer").style.right = "0px";
     $("#carGhost").style.right = "0px";
@@ -395,12 +426,23 @@
       var mins = t / 60000;
       var wpm = mins > 0 ? Math.round((R.correct / 5) / mins) : 0;
       var acc = R.keystrokes ? Math.round(((R.keystrokes - R.errors) / R.keystrokes) * 100) : 100;
-      $("#raceTimer").textContent = App.fmtTime(t);
+      if (R.limitMs) {
+        var left = Math.max(0, R.limitMs - t);
+        $("#raceTimer").textContent = App.fmtTime(left);
+        $("#raceTimer").classList.toggle("low", left <= 10000);
+        if (t >= R.limitMs) { finish(true); return; }
+      } else {
+        $("#raceTimer").textContent = App.fmtTime(t);
+      }
       $("#rsWpm").textContent = App.toAr(wpm);
       $("#rsAcc").textContent = App.toAr(App.clamp(acc, 0, 100)) + "%";
       var prog = R.pos / R.target.length;
-      $("#rsProg").textContent = App.toAr(Math.round(prog * 100)) + "%";
-      moveCar($("#carPlayer"), prog);
+      if (R.limitMs) {
+        $("#rsProg").textContent = App.toAr(wordIndexAt(R.pos));
+      } else {
+        $("#rsProg").textContent = App.toAr(Math.round(prog * 100)) + "%";
+        moveCar($("#carPlayer"), prog);
+      }
       if (R.ghost) {
         var gp = ghostProgressAt(t);
         if (gp !== null) {
@@ -443,19 +485,29 @@
   }
 
   /* ---------- النهاية ---------- */
-  function finish() {
+  function finish(byTime) {
+    if (!R || R.done) return;
     R.done = true;
     try { $("#type-input").blur(); } catch (e) {}
     R.endAt = performance.now();
     cancelAnimationFrame(raf);
     var dur = Math.max(1, R.endAt - R.startAt);
-    var wpm = Math.min(320, Math.round((R.target.length / 5) / (dur / 60000)));
+    var wpm, chars;
+    if (R.limitMs) {
+      var span = Math.max(1000, Math.min(dur, R.limitMs));
+      wpm = Math.min(320, Math.round((R.correct / 5) / (span / 60000)));
+      chars = R.correct;
+    } else {
+      wpm = Math.min(320, Math.round((R.target.length / 5) / (dur / 60000)));
+      chars = R.target.length;
+    }
     var acc = R.keystrokes ? Math.round(((R.keystrokes - R.errors) / R.keystrokes) * 100) : 100;
-    R.samples.push({ t: Math.round(dur), p: 1 });
+    R.samples.push({ t: Math.round(dur), p: R.limitMs ? +(R.pos / R.target.length).toFixed(3) : 1 });
     var run = {
       mode: R.mode, title: R.title, text: R.text, key: R.key,
-      wpm: wpm, acc: acc, ms: Math.round(dur), chars: R.target.length,
-      date: Date.now(), lessonId: R.lessonId, combo: R.maxCombo
+      wpm: wpm, acc: acc, ms: Math.round(dur), chars: chars,
+      date: Date.now(), lessonId: R.lessonId, combo: R.maxCombo, limitMs: R.limitMs,
+      words: R.limitMs ? wordIndexAt(R.pos) : 0
     };
     App.saveRun(run, R);
     App.audio.win();
@@ -560,6 +612,7 @@
     if (run.acc === 100) flags.push({ t: "بلا خطأ" });
     if (run.ghostWin) flags.push({ t: "غلبت شبحك", gold: true });
     if (run.mode === "daily") flags.push({ t: "تحدي اليوم مكتمل", gold: true });
+    if (run.mode === "time") flags.push({ t: "٦٠ ثانية · " + App.toAr(run.words || 0) + " كلمة", gold: true });
     if (run.mode === "lesson" && stars === 3) flags.push({ t: "درس متقن" });
     if (run.mode === "lesson" && R && R.targetWpm && run.wpm >= R.targetWpm && stars < 3) flags.push({ t: "تجاوزت الهدف" });
     $("#resFlags").innerHTML = flags.map(function (f) {
