@@ -9,8 +9,11 @@
   App.__race = function () { return R; };
 
   /* ---------- تجهيز النص ---------- */
+  var MARKS = /[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g;
+  function stripMarks(t) { return String(t == null ? "" : t).replace(MARKS, ""); }
+
   function prepare(text) {
-    var clean = String(text).replace(/\s+/g, " ").trim();
+    var clean = stripMarks(text).replace(/\s+/g, " ").trim();
     var words = [];
     var idx = 0;
     clean.split(" ").forEach(function (w) {
@@ -105,6 +108,23 @@
       text: g.text,
       key: key,
       forceGhost: true
+    });
+  };
+
+  /* ---------- نص المستخدم ---------- */
+  App.startCustom = function (text) {
+    var clean = stripMarks(text).replace(/\s+/g, " ").trim().slice(0, 900);
+    if (clean.length < 20) { App.toast("النص قصير جدًا — 20 حرفًا على الأقل", "⚠"); return; }
+    App.D.lastCustom = clean;
+    var list = (App.D.myTexts || []).filter(function (t) { return t.text !== clean; });
+    list.unshift({ text: clean, ts: Date.now() });
+    App.D.myTexts = list.slice(0, 6);
+    App.save();
+    App.startRace({
+      mode: "custom",
+      title: "نصّك الخاص",
+      text: clean,
+      key: "custom:" + App.hash(clean)
     });
   };
 
@@ -251,6 +271,24 @@
   }
   window.addEventListener("resize", syncViewport);
   window.addEventListener("orientationchange", function () { setTimeout(syncViewport, 250); });
+
+  /* ---------- إيقاف مؤقت لما يخرج اللاعب من التطبيق ---------- */
+  document.addEventListener("visibilitychange", function () {
+    if (!R || R.done || !R.startAt || !R.armed) return;
+    if (document.hidden) {
+      R.pausedAt = performance.now();
+      var hint = $("#raceHint");
+      if (hint) hint.textContent = "توقف مؤقت — ارجع للتطبيق لتكمل";
+      document.body.classList.add("race-paused");
+    } else if (R.pausedAt) {
+      R.startAt += performance.now() - R.pausedAt;
+      R.pausedAt = 0;
+      document.body.classList.remove("race-paused");
+      var h2 = $("#raceHint");
+      if (h2) h2.textContent = "";
+      focusInput();
+    }
+  });
 
   App.onRaceView = function () {
     if (R && !R.done) {
@@ -452,6 +490,7 @@
     cancelAnimationFrame(raf);
     var loop = function () {
       if (!R || R.done) return;
+      if (R.pausedAt) { raf = requestAnimationFrame(loop); return; }
       var t = performance.now() - R.startAt;
       var mins = t / 60000;
       var wpm = mins > 0 ? Math.round((R.correct / 5) / mins) : 0;
@@ -731,6 +770,7 @@
       else if (r.mode === "ghost") App.startGhostRace(r.key);
       else if (r.mode === "time") App.startTimeAttack();
       else if (r.mode === "drill") App.startRace({ mode: "drill", title: r.title, text: r.text, key: r.key });
+      else if (r.mode === "custom") App.startCustom(r.text);
       else App.startRace({ mode: "quick", title: r.title, text: r.text, key: r.key });
     });
 

@@ -68,6 +68,8 @@
       achievements: {},
       history: [],
       seen: {},
+      myTexts: [],
+      lastCustom: "",
       xp: 0,
       goals: { date: "", items: { race: false, lesson: false, time: false }, done: false }
     };

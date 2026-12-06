@@ -105,6 +105,25 @@
       $("#setLight").dispatchEvent(new Event("change"));
 
       ok("achievements", Object.keys(App.D.achievements).length >= 1, Object.keys(App.D.achievements).length);
+
+      // نص المستخدم
+      App.nav("home");
+      App.startCustom("هذا نص تجريبي أكتبه بنفسي لأرى كيف تعمل ميزة النص الخاص في التطبيق.");
+      var rc = App.__race();
+      ok("custom race started", !!rc && rc.mode === "custom", rc && rc.mode);
+      ok("custom saved", (App.D.myTexts || []).length === 1, (App.D.myTexts || []).length);
+      App.__type(rc.target);
+      ok("custom finished", !!App.lastRun && App.lastRun.mode === "custom", App.lastRun && App.lastRun.mode);
+      App.nav("home");
+      ok("my texts listed", App.$$("#myTextsList .mt-item").length === 1, App.$$("#myTextsList .mt-item").length);
+      App.startCustom("قال المسؤول إن بناء المدرسة سيبدأ قريبًا، وإن المسألة تحتاج وقتًا.");
+      var rm2 = App.__race();
+      ok("marks stripped", rm2.chars.length === rm2.target.length, rm2.chars.length + "/" + rm2.target.length);
+      App.__type(rm2.target);
+      ok("marked text finishable", !!App.lastRun && App.lastRun.acc === 100, App.lastRun && App.lastRun.acc);
+      App.nav("stats");
+      ok("mode best has custom", App.$$("#modeBest .mb-item").length === 5, App.$$("#modeBest .mb-item").length);
+      App.nav("home");
     } catch (e) {
       results.push({ name: "EXCEPTION", pass: false, info: e && (e.message + " @ " + (e.stack || "").split("\n")[1]) });
     }
@@ -186,6 +205,25 @@
       var r2 = App.__race();
       document.getElementById("countdown").hidden = true;
       App.__type(r2.target.slice(0, Math.round(r2.target.length * 0.55)));
+    } else if (what === "ownhome") {
+      App.startCustom("الكتابة مهارة تُبنى بالتكرار، وكل يوم تكتب فيه سطرًا واحدًا تصبح أقرب إلى السرعة التي تريدها.");
+      App.__type(App.__race().target);
+      App.startCustom("هذا نص تجريبي أكتبه بنفسي لأرى كيف تعمل ميزة النص الخاص في التطبيق.");
+      App.nav("home");
+      document.getElementById("ownEditor").hidden = false;
+      App.updateOwnCount();
+    } else if (what === "ownrace") {
+      App.startCustom("الهمزة على السطر وعلى النبرة وعلى الواو تحتاج عينًا منتبهة ويدًا هادئة، ومع التكرار تصبح سهلة.");
+      var ro = App.__race();
+      document.getElementById("countdown").hidden = true;
+      App.__type(ro.target.slice(0, Math.round(ro.target.length * 0.4)));
+      App.__race().startAt = performance.now() - 18000;
+    } else if (what === "unit7") {
+      App.startLesson("u7l3");
+      var r7 = App.__race();
+      document.getElementById("countdown").hidden = true;
+      App.__type(r7.target.slice(0, Math.round(r7.target.length * 0.45)));
+      App.__race().startAt = performance.now() - 16000;
     } else {
       App.nav(what || "home");
     }

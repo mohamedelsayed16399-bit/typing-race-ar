@@ -102,6 +102,25 @@
         <button class="diff-chip" data-diff="hard">متقدم</button>
       </div>
 
+      <div class="card own-card">
+        <div class="own-head">
+          <div class="own-titles">
+            <span class="own-title">تدرّب على نصّك</span>
+            <span class="own-sub">الصق أي نص عربي واسبق نفسك عليه</span>
+          </div>
+          <button class="btn btn-ghost btn-sm own-btn" id="btnOwnText" type="button">إضافة نص</button>
+        </div>
+        <div class="own-editor" id="ownEditor" hidden>
+          <textarea id="ownArea" class="own-area" rows="5" maxlength="900" placeholder="الصق أو اكتب النص الذي تريد التدرّب عليه…"></textarea>
+          <div class="own-meta"><span id="ownCount">0 حرف</span><span class="own-hint">20 حرفًا على الأقل</span></div>
+          <div class="own-actions">
+            <button class="btn btn-primary btn-sm" id="ownStart" type="button">ابدأ السباق</button>
+            <button class="btn btn-ghost btn-sm" id="ownCancel" type="button">إلغاء</button>
+          </div>
+        </div>
+        <div class="mt-list" id="myTextsList" hidden></div>
+      </div>
+
       <div class="card continue-card" id="continueCard" hidden>
         <div class="cc-left">
           <span class="cc-label">تابع من حيث توقفت</span>

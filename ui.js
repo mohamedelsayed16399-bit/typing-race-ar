@@ -121,6 +121,29 @@
     var gCount = Object.keys(D.ghosts).length;
     $("#ghostDesc").textContent = gCount ? App.toAr(gCount) + " شبح جاهز للتسابق" : "تسابق مع أفضل نتائجك";
     $("#soundIcon").innerHTML = D.settings.sound ? SVG_SOUND : SVG_MUTE;
+
+    // نصوصي المحفوظة
+    var ml = $("#myTextsList");
+    if (ml) {
+      var mine = D.myTexts || [];
+      ml.hidden = !mine.length;
+      ml.innerHTML = mine.map(function (t, i) {
+        var words = String(t.text).split(/\s+/).filter(Boolean).length;
+        return '<div class="mt-item">' +
+          '<button class="mt-go" data-mt="' + i + '" type="button">' +
+            '<span class="mt-txt">' + esc(String(t.text).slice(0, 54)) + (t.text.length > 54 ? "…" : "") + "</span>" +
+            '<span class="mt-w">' + App.toAr(words) + " كلمة</span>" +
+          "</button>" +
+          '<button class="mt-del" data-mtdel="' + i + '" type="button" aria-label="حذف النص">✕</button>' +
+          "</div>";
+      }).join("");
+    }
+  };
+
+  App.updateOwnCount = function () {
+    var ta = $("#ownArea"), c = $("#ownCount");
+    if (!ta || !c) return;
+    c.textContent = App.toAr((ta.value || "").length) + " حرف";
   };
 
   App.allLessons = function () {
@@ -266,7 +289,8 @@
         { k: "quick", t: "سباق سريع" },
         { k: "daily", t: "تحدي اليوم" },
         { k: "lesson", t: "الدروس" },
-        { k: "time", t: "60 ثانية" }
+        { k: "time", t: "60 ثانية" },
+        { k: "custom", t: "نصّك" }
       ];
       mbEl.innerHTML = modes.map(function (m) {
         var bestW = 0;
@@ -482,6 +506,44 @@
 
     var whb = $("#whBtn");
     if (whb) whb.addEventListener("click", function () { App.startWeakDrill(); });
+
+    var ob = $("#btnOwnText");
+    if (ob) ob.addEventListener("click", function () {
+      var ed = $("#ownEditor");
+      if (!ed) return;
+      ed.hidden = !ed.hidden;
+      if (!ed.hidden) {
+        var ta = $("#ownArea");
+        ta.value = App.D.lastCustom || "";
+        App.updateOwnCount();
+        try { ta.focus({ preventScroll: true }); } catch (e) {}
+        ed.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      App.audio.click();
+    });
+    var oa = $("#ownArea");
+    if (oa) oa.addEventListener("input", App.updateOwnCount);
+    var os = $("#ownStart");
+    if (os) os.addEventListener("click", function () {
+      App.startCustom($("#ownArea").value || "");
+    });
+    var oc = $("#ownCancel");
+    if (oc) oc.addEventListener("click", function () { $("#ownEditor").hidden = true; });
+    var ml = $("#myTextsList");
+    if (ml) ml.addEventListener("click", function (e) {
+      var del = e.target.closest ? e.target.closest("[data-mtdel]") : null;
+      if (del) {
+        var di = parseInt(del.getAttribute("data-mtdel"), 10);
+        if (!isNaN(di)) { (App.D.myTexts || []).splice(di, 1); App.save(); App.renderHome(); }
+        return;
+      }
+      var go = e.target.closest ? e.target.closest("[data-mt]") : null;
+      if (go) {
+        var gi = parseInt(go.getAttribute("data-mt"), 10);
+        var t = (App.D.myTexts || [])[gi];
+        if (t) App.startCustom(t.text);
+      }
+    });
     var wb = $("#btnWeakDrill");
     if (wb) wb.addEventListener("click", function () { App.startWeakDrill(); });
     $("#btnSound").addEventListener("click", function () {
