@@ -350,6 +350,23 @@ body.kb-open .kb-toggle{margin-top:6px;padding:7px}
 body.kb-open .app{padding-bottom:8px}
 
 
+
+/* ===== مهام اليوم ===== */
+.goals-card{padding:14px}
+.gc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.gc-title{font-weight:900;font-size:.92rem}
+.gc-count{font-size:.72rem;font-weight:800;color:var(--cyan);background:rgba(34,211,238,.12);
+  border:1px solid rgba(34,211,238,.3);padding:2px 9px;border-radius:999px}
+.gc-bar{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:11px}
+.gc-bar i{display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--cyan),var(--green));transition:width .3s}
+.gc-list{display:flex;flex-direction:column;gap:9px}
+.gc-row{display:flex;align-items:center;gap:9px;font-size:.78rem;font-weight:700;color:var(--muted)}
+.gc-check{width:20px;height:20px;border-radius:50%;border:1px solid var(--line);
+  display:grid;place-items:center;font-size:.7rem;flex:0 0 auto}
+.gc-row.on{color:var(--txt)}
+.gc-row.on .gc-check{background:rgba(52,211,153,.2);border-color:rgba(52,211,153,.5);color:#7ef0b0}
+
 /* ===== سباق 60 ثانية ===== */
 .tile-wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;min-height:0;padding:12px 14px;
   border-color:rgba(245,158,11,.35);
@@ -537,3 +554,13 @@ html[data-theme="light"] .weak-l{color:#be123c}
 .continue-card{flex-wrap:wrap}
 .cc-left{min-width:0}
 .topbar{flex-wrap:wrap}
+
+/* أزرار الصعوبة: مساحة لمس مريحة + ترتيب أفضل على الشاشات الضيقة */
+@media (max-width:520px){
+  .diff-row{gap:8px;flex-wrap:wrap}
+  .diff-chip{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px}
+}
+@media (max-width:380px){
+  .diff-label{flex:1 0 100%;margin:0 0 2px}
+  .diff-chip{flex:1 1 0}
+}

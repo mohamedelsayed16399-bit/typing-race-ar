@@ -599,6 +599,11 @@
     }
     run.newRecord = run.wpm > prevBest;
     App.save();
+    if (App.markGoal) {
+      App.markGoal("race");
+      if (run.mode === "lesson") App.markGoal("lesson");
+      if (run.mode === "time") App.markGoal("time");
+    }
     App.checkAchievements(run);
   };
 

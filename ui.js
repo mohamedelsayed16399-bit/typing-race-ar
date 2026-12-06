@@ -69,6 +69,19 @@
       box.appendChild(el);
     }
 
+    // مهام اليوم
+    var g = App.ensureGoals();
+    var items = App.GOALS;
+    var doneN = items.filter(function (x) { return g.items[x.k]; }).length;
+    var gcN = $("#gcCount"), gcL = $("#gcList"), gcB = $("#gcBar");
+    if (gcN) gcN.textContent = App.toAr(doneN) + "/" + App.toAr(items.length);
+    if (gcB) gcB.style.width = Math.round((doneN / items.length) * 100) + "%";
+    if (gcL) gcL.innerHTML = items.map(function (x) {
+      var on = !!g.items[x.k];
+      return '<div class="gc-row' + (on ? " on" : "") + '"><span class="gc-check">' +
+        (on ? "✓" : "") + '</span><span class="gc-t">' + x.t + "</span></div>";
+    }).join("");
+
     // الدرس التالي
     var next = App.nextLesson();
     var cc = $("#continueCard");

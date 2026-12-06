@@ -67,7 +67,8 @@
       daily: { last: "", streak: 0, best: 0, history: {}, count: 0 },
       achievements: {},
       history: [],
-      xp: 0
+      xp: 0,
+      goals: { date: "", items: { race: false, lesson: false, time: false }, done: false }
     };
   }
 
@@ -83,6 +84,8 @@
         D.stats = Object.assign(defaults().stats, parsed.stats || {});
         D.daily = Object.assign(defaults().daily, parsed.daily || {});
         D.profile = Object.assign(defaults().profile, parsed.profile || {});
+        D.goals = Object.assign(defaults().goals, parsed.goals || {});
+        D.goals.items = Object.assign(defaults().goals.items, (parsed.goals && parsed.goals.items) || {});
         // على الهواتف: لوحة الحروف المساعدة مغلقة افتراضيًا إلا لو المستخدم اختار بنفسه
         if (!D.settings.kbUserSet) D.settings.keyboard = !isSmallScreen();
       }
@@ -94,6 +97,35 @@
   App.save = function () {
     try { localStorage.setItem(KEY, JSON.stringify(D)); }
     catch (e) { console.warn("تعذّر الحفظ", e); }
+  };
+
+  /* ---------- مهام اليوم ---------- */
+  App.GOALS = [
+    { k: "race", t: "أكمل أي سباق" },
+    { k: "lesson", t: "أكمل درسًا من المنهج" },
+    { k: "time", t: "العب سباق 60 ثانية" }
+  ];
+  App.ensureGoals = function () {
+    var D = App.D, t = App.todayKey();
+    if (!D.goals || D.goals.date !== t) {
+      D.goals = { date: t, items: { race: false, lesson: false, time: false }, done: false };
+      App.save();
+    }
+    return D.goals;
+  };
+  App.markGoal = function (key) {
+    var g = App.ensureGoals();
+    var changed = false;
+    if (!g.items[key]) { g.items[key] = true; changed = true; }
+    var n = 0;
+    App.GOALS.forEach(function (x) { if (g.items[x.k]) n++; });
+    if (n >= App.GOALS.length && !g.done) {
+      g.done = true;
+      App.toast("أكملت مهام اليوم الثلاث");
+      App.audio.badge();
+    }
+    if (changed || g.done) App.save();
+    return n;
   };
 
   App.reset = function () {
