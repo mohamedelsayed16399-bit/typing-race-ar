@@ -590,3 +590,16 @@ html[data-theme="light"] .combo.hot{background:rgba(245,158,11,.3);border-color:
 html[data-theme="light"] .time-banner{color:#3b4a63;
   background:linear-gradient(90deg, rgba(245,158,11,.16), rgba(34,211,238,.14))}
 html[data-theme="light"] .gc-bar{background:rgba(15,23,42,.1)}
+
+/* ===== حروفك الضعيفة في الرئيسية ===== */
+.weak-home{padding:13px 14px;border-color:rgba(251,113,133,.28);
+  background:linear-gradient(120deg, rgba(251,113,133,.1), rgba(255,255,255,.02))}
+.wh-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.wh-title{font-weight:900;font-size:.9rem}
+.wh-letters{display:flex;gap:8px;flex-wrap:wrap}
+.wh-l{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:10px;
+  border:1px solid rgba(251,113,133,.3);background:rgba(251,113,133,.1);
+  font-weight:900;font-size:.95rem;color:#f8a4ae}
+.wh-l small{font-size:.62rem;font-weight:800;opacity:.75}
+html[data-theme="light"] .weak-home{background:linear-gradient(120deg, rgba(251,113,133,.12), rgba(255,255,255,.6))}
+html[data-theme="light"] .wh-l{color:#b03a4a}

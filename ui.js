@@ -69,6 +69,20 @@
       box.appendChild(el);
     }
 
+    // حروفك الضعيفة
+    var wh = $("#weakHome");
+    if (wh) {
+      var ke0 = (D.stats.keyErrors || {});
+      var wl = Object.keys(ke0).filter(function (k) { return ke0[k] > 0; })
+        .sort(function (a, b) { return ke0[b] - ke0[a]; }).slice(0, 4);
+      if (wl.length >= 2) {
+        wh.hidden = false;
+        $("#whLetters").innerHTML = wl.map(function (ch) {
+          return '<span class="wh-l">' + ch + "<small>" + App.toAr(ke0[ch]) + "</small></span>";
+        }).join("");
+      } else wh.hidden = true;
+    }
+
     // مهام اليوم
     var g = App.ensureGoals();
     var items = App.GOALS;
@@ -449,6 +463,8 @@
       });
     });
 
+    var whb = $("#whBtn");
+    if (whb) whb.addEventListener("click", function () { App.startWeakDrill(); });
     var wb = $("#btnWeakDrill");
     if (wb) wb.addEventListener("click", function () { App.startWeakDrill(); });
     $("#btnSound").addEventListener("click", function () {

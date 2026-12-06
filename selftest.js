@@ -153,6 +153,11 @@
       document.getElementById("countdown").hidden = true;
       App.__type(rg.target);
       setTimeout(function () { App.nav("home"); window.scrollTo(0, 0); }, 300);
+    } else if (what === "weakhome") {
+      App.D.stats.keyErrors = { "\u0636": 9, "\u0638": 7, "\u063a": 5, "\u0621": 4 };
+      App.D.stats.finished = 12;
+      App.nav("home");
+      window.scrollTo(0, 0);
     } else if (what === "errs") {
       App.startQuick("easy");
       var re = App.__race();
