@@ -582,3 +582,11 @@ html[data-theme="light"] .track.fast::after{opacity:.3;
 .re-lbl{font-size:.68rem;font-weight:800;color:var(--muted)}
 .re-chip{font-size:.72rem;font-weight:900;color:#f8a4ae;background:rgba(251,113,133,.14);
   border:1px solid rgba(251,113,133,.35);border-radius:8px;padding:1px 7px}
+
+/* تباين الوضع النهاري للعناصر الجديدة */
+html[data-theme="light"] .combo{background:rgba(245,158,11,.2);border-color:rgba(180,120,10,.45);
+  color:#8a5a00;box-shadow:none}
+html[data-theme="light"] .combo.hot{background:rgba(245,158,11,.3);border-color:rgba(180,120,10,.6);color:#6f4500}
+html[data-theme="light"] .time-banner{color:#3b4a63;
+  background:linear-gradient(90deg, rgba(245,158,11,.16), rgba(34,211,238,.14))}
+html[data-theme="light"] .gc-bar{background:rgba(15,23,42,.1)}
