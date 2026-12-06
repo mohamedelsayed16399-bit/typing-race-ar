@@ -145,10 +145,17 @@
     if (cfg.mode === "lesson" || cfg.mode === "daily") R.ghost = ghost;
 
     // الواجهة
-    $("#raceMode").textContent = R.title;
+    $("#raceMode").textContent = R.limitMs ? "60 ثانية" : R.title;
     if (cfg.target) {
       $("#raceTarget").hidden = false;
       $("#raceTargetVal").textContent = App.toAr(cfg.target);
+    } else if (cfg.limitMs) {
+      var bestT = 0;
+      (App.D.history || []).forEach(function (h) { if (h.mode === "time" && h.wpm > bestT) bestT = h.wpm; });
+      if (bestT) {
+        $("#raceTarget").hidden = false;
+        $("#raceTargetVal").textContent = App.toAr(bestT);
+      } else $("#raceTarget").hidden = true;
     } else {
       $("#raceTarget").hidden = true;
     }

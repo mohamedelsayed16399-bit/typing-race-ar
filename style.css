@@ -603,3 +603,12 @@ html[data-theme="light"] .gc-bar{background:rgba(15,23,42,.1)}
 .wh-l small{font-size:.62rem;font-weight:800;opacity:.75}
 html[data-theme="light"] .weak-home{background:linear-gradient(120deg, rgba(251,113,133,.12), rgba(255,255,255,.6))}
 html[data-theme="light"] .wh-l{color:#b03a4a}
+
+@media (max-width:360px){
+  .race-top{gap:6px}
+  .race-mode{padding:5px 9px;font-size:.72rem}
+  .race-target{font-size:.64rem;padding:4px 8px}
+  .combo{padding:2px 6px}
+  .combo b{font-size:.78rem}
+  .combo span{display:none}
+}
