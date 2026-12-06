@@ -259,6 +259,23 @@
       return '<div class="stat-box"><b>' + i.v + "</b><span>" + i.l + "</span></div>";
     }).join("");
 
+    // أفضل نتيجة في كل وضع
+    var mbEl = $("#modeBest");
+    if (mbEl) {
+      var modes = [
+        { k: "quick", t: "سباق سريع" },
+        { k: "daily", t: "تحدي اليوم" },
+        { k: "lesson", t: "الدروس" },
+        { k: "time", t: "60 ثانية" }
+      ];
+      mbEl.innerHTML = modes.map(function (m) {
+        var bestW = 0;
+        (D.history || []).forEach(function (h) { if (h.mode === m.k && h.wpm > bestW) bestW = h.wpm; });
+        return '<div class="mb-item' + (bestW ? "" : " none") + '"><span>' + m.t + "</span><b>" +
+          (bestW ? App.toAr(Math.round(bestW)) : "—") + "</b></div>";
+      }).join("");
+    }
+
     var best = (D.history || []).slice().sort(function (a, b) { return b.wpm - a.wpm; }).slice(0, 5);
     $("#bestList").innerHTML = best.length
       ? best.map(function (r) {

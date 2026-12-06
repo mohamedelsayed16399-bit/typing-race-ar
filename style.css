@@ -618,3 +618,11 @@ html[data-theme="light"] .wh-l{color:#b03a4a}
   color:#3b2500;background:linear-gradient(90deg,#f7c85a,#ffe9a8,#f7c85a);
   background-size:200% 100%;animation:ribbonShine 2.4s linear infinite;letter-spacing:.2px}
 @keyframes ribbonShine{from{background-position:0 0}to{background-position:200% 0}}
+
+/* أفضل نتيجة في كل وضع */
+.mode-best{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mb-item{display:flex;align-items:center;justify-content:space-between;gap:6px;
+  border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.03)}
+.mb-item span{font-size:.7rem;font-weight:700;color:var(--muted)}
+.mb-item b{font-size:.92rem;font-weight:900}
+.mb-item.none{opacity:.5}
