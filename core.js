@@ -162,8 +162,14 @@
     if (!wrap) return;
     var el = document.createElement("div");
     el.className = "toast";
-    var ic = (window.TICO && window.TICO[icon]) ? window.ico(window.TICO[icon]) : (icon || "");
-    el.innerHTML = '<span class="t-ico">' + ic + "</span><span>" + text + "</span>";
+    var icSpan = document.createElement("span");
+    icSpan.className = "t-ico";
+    if (window.TICO && window.TICO[icon]) icSpan.innerHTML = window.ico(window.TICO[icon]);
+    else icSpan.textContent = icon || "";
+    var txSpan = document.createElement("span");
+    txSpan.textContent = text;
+    el.appendChild(icSpan);
+    el.appendChild(txSpan);
     wrap.appendChild(el);
     setTimeout(function () {
       el.style.transition = "opacity .35s, transform .35s";
@@ -176,7 +182,7 @@
   App.modal = function (title, text, actions) {
     var m = App.$("#modal");
     App.$("#modalTitle").textContent = title;
-    App.$("#modalText").innerHTML = text;
+    App.$("#modalText").textContent = text;
     var box = App.$("#modalActions");
     box.innerHTML = "";
     (actions || [{ label: "تم", primary: true }]).forEach(function (a) {

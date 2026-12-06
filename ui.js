@@ -4,6 +4,9 @@
   var App = window.App;
   var $ = App.$, $$ = App.$$;
   var D;
+  var esc = function (s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  };
 
   var SVG_SOUND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9.8h3L11 6.4v11.2l-3.8-3.4h-3z"/><path d="M15 9.2a4 4 0 0 1 0 5.6"/><path d="M17.6 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>';
   var SVG_MUTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9.8h3L11 6.4v11.2l-3.8-3.4h-3z"/><path d="M15.4 9.6l4.4 4.8M19.8 9.6l-4.4 4.8"/></svg>';
@@ -138,7 +141,7 @@
       u.className = "unit";
       var head = document.createElement("div");
       head.className = "unit-head";
-      head.innerHTML = "<h3>" + unit.title + "</h3><span>" + unit.subtitle + "</span>";
+      head.innerHTML = "<h3>" + esc(unit.title) + "</h3><span>" + esc(unit.subtitle) + "</span>";
       u.appendChild(head);
 
       unit.lessons.forEach(function (l) {
@@ -152,8 +155,8 @@
         }).join("");
         b.innerHTML =
           '<div class="l-ico">' + (unlocked ? (rec.stars ? "✓" : App.toAr(i + 1)) : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>') + "</div>" +
-          '<div class="l-body"><div class="l-title">' + l.title + "</div>" +
-          '<div class="l-desc">' + l.desc + "</div>" +
+          '<div class="l-body"><div class="l-title">' + esc(l.title) + "</div>" +
+          '<div class="l-desc">' + esc(l.desc) + "</div>" +
           (rec.bestWpm ? '<div class="l-best">أفضل سرعة: ' + App.toAr(Math.round(rec.bestWpm)) + " كلمة/د</div>" : "") +
           "</div>" +
           '<div class="l-stars">' + starsHtml + "</div>";
@@ -198,8 +201,8 @@
       item.className = "ghost-item";
       item.innerHTML =
         '<div class="gi-ico">' + ico("ghost") + '</div>' +
-        '<div class="gi-body"><div class="gi-title">' + (g.title || "سباق") + "</div>" +
-        '<div class="gi-sub">' + (g.text || "").slice(0, 46) + (g.text && g.text.length > 46 ? "…" : "") + "</div></div>" +
+        '<div class="gi-body"><div class="gi-title">' + esc(g.title || "سباق") + "</div>" +
+        '<div class="gi-sub">' + esc((g.text || "").slice(0, 46)) + (g.text && g.text.length > 46 ? "…" : "") + "</div></div>" +
         '<div class="gi-wpm">' + App.toAr(Math.round(g.wpm)) + "<small>كلمة/د</small></div>";
       item.onclick = function () { App.startGhostRace(k); };
       list.appendChild(item);
@@ -232,20 +235,20 @@
     var best = (D.history || []).slice().sort(function (a, b) { return b.wpm - a.wpm; }).slice(0, 5);
     $("#bestList").innerHTML = best.length
       ? best.map(function (r) {
-          return '<div class="best-row"><span>' + (r.title || "سباق") + "</span><b>" +
+          return '<div class="best-row"><span>' + esc(r.title || "سباق") + "</span><b>" +
             App.toAr(Math.round(r.wpm)) + " كلمة/د · " + App.toAr(Math.round(r.acc)) + "%</b></div>";
         }).join("")
       : '<div class="empty" style="padding:18px">لا نتائج بعد. ابدأ أول سباق.</div>';
 
     $("#badgeGrid").innerHTML = (window.ACHIEVEMENTS || []).map(function (a) {
-      return '<div class="badge' + (D.achievements[a.id] ? " on" : "") + '" title="' + a.desc + '">' +
-        a.icon + "<small>" + a.title + "</small></div>";
+      return '<div class="badge' + (D.achievements[a.id] ? " on" : "") + '" title="' + esc(a.desc) + '">' +
+        a.icon + "<small>" + esc(a.title) + "</small></div>";
     }).join("");
 
     var recent = (D.history || []).slice(-8).reverse();
     $("#recentList").innerHTML = recent.length
       ? recent.map(function (r) {
-          return '<div class="recent-row"><span class="rr-title">' + (r.title || "سباق") + '</span>' +
+          return '<div class="recent-row"><span class="rr-title">' + esc(r.title || "سباق") + '</span>' +
             '<span class="rr-wpm">' + App.toAr(Math.round(r.wpm)) + '</span>' +
             '<span class="rr-acc">' + App.toAr(Math.round(r.acc)) + '%</span></div>';
         }).join("")
@@ -258,7 +261,7 @@
     if (letters.length >= 2) {
       wc.hidden = false;
       $("#weakLetters").innerHTML = letters.map(function (ch) {
-        return '<div class="weak-l">' + ch + "<small>" + App.toAr(ke[ch]) + "</small></div>";
+        return '<div class="weak-l">' + esc(ch) + "<small>" + App.toAr(ke[ch]) + "</small></div>";
       }).join("");
     } else {
       wc.hidden = true;
@@ -402,7 +405,7 @@
         deferredPrompt.prompt();
         deferredPrompt.userChoice.then(function () { deferredPrompt = null; b.hidden = true; });
       } else {
-        App.modal("تثبيت التطبيق", "افتح قائمة المتصفح (⋮) ثم اختر <b>إضافة إلى الشاشة الرئيسية</b>. سيعمل التطبيق بعدها بلا إنترنت.", [{ label: "تم", primary: true }]);
+        App.modal("تثبيت التطبيق", "افتح قائمة المتصفح (⋮) ثم اختر «إضافة إلى الشاشة الرئيسية». سيعمل التطبيق بعدها بلا إنترنت.", [{ label: "تم", primary: true }]);
       }
     });
     if (window.matchMedia("(display-mode: standalone)").matches) b.hidden = true;
@@ -440,8 +443,8 @@
     });
     $("#streakChip").addEventListener("click", function () {
       App.modal("سلسلة التحدي اليومي",
-        "أكمل تحدي اليوم كل يوم لتحافظ على السلسلة. سلسلتك الحالية: <b>" +
-        App.toAr(App.D.daily.streak) + "</b> يوم، وأفضل سلسلة: <b>" + App.toAr(App.D.stats.bestStreak) + "</b> يوم.",
+        "أكمل تحدي اليوم كل يوم لتحافظ على السلسلة. سلسلتك الحالية: " +
+        App.toAr(App.D.daily.streak) + " يوم، وأفضل سلسلة: " + App.toAr(App.D.stats.bestStreak) + " يوم.",
         [{ label: "تم", primary: true }]);
     });
   };
