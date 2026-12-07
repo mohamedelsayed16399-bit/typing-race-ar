@@ -376,8 +376,14 @@
     var top = rect.top - boxRect.top;
     var h = box.clientHeight;
     var minY = h * 0.18, maxY = h * 0.62;
-    if (top < minY) box.scrollTop += top - minY;
-    else if (top > maxY) box.scrollTop += top - maxY;
+    var moved = false;
+    if (top < minY) { box.scrollTop += top - minY; moved = true; }
+    else if (top > maxY) { box.scrollTop += top - maxY; moved = true; }
+    if (moved) {
+      /* نثبّت التمرير على حدود السطر: مفيش سطر مقصوص من فوق أو تحت */
+      var lh = parseFloat(getComputedStyle(box).lineHeight) || 0;
+      if (lh > 4) box.scrollTop = Math.max(0, Math.round(box.scrollTop / lh) * lh);
+    }
   }
 
   /* ---------- لوحة المفاتيح ---------- */
