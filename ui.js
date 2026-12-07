@@ -75,6 +75,8 @@
     if (hs) hs.hidden = isNew;
     if (hl) hl.hidden = isNew;
     if (tq) tq.hidden = isNew;
+    var td = $("#tileDaily");
+    if (td) td.classList.toggle("tile-wide", isNew);
 
     var doneToday = D.daily.last === App.todayKey();
     $("#dailyDesc").textContent = doneToday ? "أكملت تحدي اليوم ✓ — عد غدًا" : "نص واحد لكل الناس اليوم";
