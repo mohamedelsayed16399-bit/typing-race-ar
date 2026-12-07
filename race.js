@@ -808,6 +808,27 @@
       return '<span class="flag' + (f.gold ? " gold" : "") + '">' + f.t + "</span>";
     }).join("");
 
+    /* مقارنة بمرجع: متوسط الناس في العربي ٢٥ كلمة/دقيقة (المصادر: ٢٠–٣٠) */
+    var cmpEl = $("#resCmp");
+    if (cmpEl) {
+      var AVG = 25;
+      var step = run.wpm <= 50 ? 50 : Math.ceil(run.wpm / 25) * 25;
+      var pctYou = Math.max(4, Math.min(100, run.wpm / step * 100));
+      var pctAvg = Math.min(100, AVG / step * 100);
+      $("#cmpYou").textContent = App.toAr(run.wpm);
+      $("#cmpFill").style.width = pctYou.toFixed(1) + "%";
+      $("#cmpTick").style.insetInlineStart = pctAvg.toFixed(1) + "%";
+      var ratio = run.wpm / AVG;
+      var r1 = ratio >= 10 ? Math.round(ratio) : Math.round(ratio * 10) / 10;
+      var line;
+      if (run.wpm >= AVG) {
+        line = "إنت أسرع من المتوسط " + App.toAr(r1) + " مرة";
+      } else {
+        line = "فاضل " + App.toAr(AVG - run.wpm) + " كلمة/دقيقة وتوصل للمتوسط";
+      }
+      $("#cmpLine").textContent = line;
+    }
+
     var cmp = $("#resCompare");
     if (cmp) {
       var pb = run.prevModeBest || 0;
