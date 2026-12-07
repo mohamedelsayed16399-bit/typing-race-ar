@@ -285,6 +285,43 @@
   };
 
   /* ---------- الإحصائيات ---------- */
+  // قد إيه فاضل على كل وسام — عشان اللاعب يعرف السبب قبل ما الوسام يفتح
+  App.badgeProg = function (id) {
+    var s = D.stats || {};
+    var bestTimeWpm = 0;
+    (D.history || []).forEach(function (h) { if (h.mode === "time" && h.wpm > bestTimeWpm) bestTimeWpm = h.wpm; });
+    var lessonsDone = 0, lessonsTotal = 0;
+    (App.allLessons() || []).forEach(function (x) {
+      lessonsTotal++;
+      if (D.lessons[x.lesson.id] && D.lessons[x.lesson.id].stars > 0) lessonsDone++;
+    });
+    var goalsDone = 0;
+    if (D.goals && D.goals.items) {
+      Object.keys(D.goals.items).forEach(function (k) { if (D.goals.items[k]) goalsDone++; });
+    }
+    var map = {
+      first_race: [s.finished || 0, 1],
+      wpm20: [Math.round(s.bestWpm || 0), 20],
+      wpm30: [Math.round(s.bestWpm || 0), 30],
+      wpm40: [Math.round(s.bestWpm || 0), 40],
+      wpm50: [Math.round(s.bestWpm || 0), 50],
+      wpm70: [Math.round(s.bestWpm || 0), 70],
+      time30: [Math.round(bestTimeWpm), 30],
+      time45: [Math.round(bestTimeWpm), 45],
+      goals_all: [goalsDone, 3],
+      acc100: [Math.round(s.bestAcc || 0), 100],
+      acc98: [Math.round(s.bestAcc || 0), 98],
+      streak3: [D.daily.streak || 0, 3],
+      streak7: [D.daily.streak || 0, 7],
+      races10: [s.finished || 0, 10],
+      races50: [s.finished || 0, 50],
+      races100: [s.finished || 0, 100],
+      daily5: [D.daily.count || 0, 5],
+      lessons_all: [lessonsDone, lessonsTotal]
+    };
+    return map[id] || null;
+  };
+
   App.renderStats = function () {
     D = App.D;
     var empty = !(D.stats.finished > 0 || (D.history || []).length);
@@ -361,8 +398,13 @@
       : '<div class="empty" style="padding:18px">لا نتائج بعد. ابدأ أول سباق.</div>';
 
     $("#badgeGrid").innerHTML = (window.ACHIEVEMENTS || []).map(function (a) {
-      return '<div class="badge' + (D.achievements[a.id] ? " on" : "") + '" title="' + esc(a.desc) + '">' +
-        a.icon + "<small>" + esc(a.title) + "</small></div>";
+      var on = !!D.achievements[a.id];
+      var pr = on ? null : App.badgeProg(a.id);
+      var prHtml = pr && pr[1]
+        ? '<span class="b-prog">' + App.toAr(Math.min(pr[0], pr[1])) + "/" + App.toAr(pr[1]) + "</span>"
+        : "";
+      return '<div class="badge' + (on ? " on" : "") + '" title="' + esc(a.desc) + '">' +
+        a.icon + "<small>" + esc(a.title) + "</small>" + prHtml + "</div>";
     }).join("");
 
     var recent = (D.history || []).slice(-8).reverse();
