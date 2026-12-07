@@ -152,6 +152,7 @@
       endAt: 0,
       samples: [],
       keyErrors: {},
+      wErr: {},
       done: false,
       ghost: cfg.mode === "ghost" || App.D.settings.ghost ? ghost : (cfg.forceGhost ? ghost : null),
       ghostWin: false,
@@ -452,6 +453,30 @@
     if (R.combo % 10 === 0) App.audio.combo(R.combo);
   }
 
+  /* الكلمات اللي غلط فيها: بنسجّل الكلمة لحظة الغلطة ومعاها اللي كتبه،
+     وبنحدّث اللي كتبه طول ما هو لسه غلطان فيها (لو صلّحها، آخر شكل غلط بيفضل)،
+     وكل كلمة بتتحسب مرة واحدة مهما غلط فيها أكتر من مرة */
+  function syncWErr(v) {
+    if (!R || !R.wErr) return;
+    Object.keys(R.wErr).forEach(function (k) {
+      var o = R.wErr[k], s = +k, e = s + o.exp.length;
+      var now = v.slice(s, Math.min(e, v.length));
+      if (stripMarks(now) !== stripMarks(o.exp)) o.typed = now;
+    });
+  }
+
+  function wordErrList(wErr) {
+    var out = [], seen = {};
+    Object.keys(wErr || {}).map(Number).sort(function (a, b) { return a - b; })
+      .forEach(function (s) {
+        var o = wErr[s], key = stripMarks(o.exp);
+        if (!o.exp || seen[key]) return;
+        seen[key] = 1;
+        out.push({ exp: o.exp, typed: o.typed || "" });
+      });
+    return out;
+  }
+
   function onInput() {
     if (!R || R.done) return;
     var ta = $("#type-input");
@@ -491,6 +516,9 @@
           while (wE < tW.length && tW[wE] !== " ") wE++;
           var bw = tW.slice(wS, wE).replace(/[^\u0621-\u064Aa-zA-Z\u0660-\u0669]/g, "");
           if (bw.length >= 3 && R.badWords) R.badWords[bw] = 1;
+          if (R.wErr && !R.wErr[wS]) {
+            R.wErr[wS] = { exp: tW.slice(wS, wE), typed: v.slice(wS, Math.min(wE, v.length)) };
+          }
         }
       }
       if (hadError) App.audio.err(); else App.audio.click();
@@ -499,6 +527,7 @@
     }
 
     R.raw = v;
+    syncWErr(v);
     R.pos = v.length;
     R.correct = countCorrect(v);
     paint();
@@ -602,6 +631,7 @@
   function finish(byTime) {
     if (!R || R.done) return;
     R.done = true;
+    R.wordErrors = wordErrList(R.wErr);
     try { $("#type-input").blur(); } catch (e) {}
     R.endAt = performance.now();
     cancelAnimationFrame(raf);
@@ -621,7 +651,8 @@
       mode: R.mode, title: R.title, text: R.text, key: R.key,
       wpm: wpm, acc: acc, ms: Math.round(dur), chars: chars,
       date: Date.now(), lessonId: R.lessonId, combo: R.maxCombo, limitMs: R.limitMs,
-      words: R.limitMs ? wordIndexAt(R.pos) : 0
+      words: R.limitMs ? wordIndexAt(R.pos) : 0,
+      wordErrors: R.wordErrors, errors: R.errors
     };
     App.saveRun(run, R);
     App.audio.win();
@@ -774,19 +805,28 @@
       var ke2 = (R && R.keyErrors) ? R.keyErrors : {};
       var top = Object.keys(ke2).filter(function (k) { return ke2[k] > 0; })
         .sort(function (a, b) { return ke2[b] - ke2[a]; }).slice(0, 4);
-      var bwRun = Object.keys((R && R.badWords) || {}).slice(0, 4);
-      if (top.length) {
-        erEl.hidden = false;
+      var wErrs = (R && R.wordErrors) || [];
+      var ranErrors = (R && R.errors) || 0;
+      var letterBtn = '<button class="btn btn-ghost btn-sm re-drill" id="btnErrDrill" type="button">تدرّب على الحروف</button>';
+      erEl.hidden = false;
+      erEl.classList.toggle("re-list", !!wErrs.length);
+      if (wErrs.length) {
+        erEl.innerHTML =
+          '<div class="re-head">الكلمات اللي غلطت فيها <span class="re-cnt">' + App.toAr(wErrs.length) + "</span></div>" +
+          '<div class="re-rows">' + wErrs.slice(0, 5).map(function (o) {
+            return '<div class="re-row"><span class="re-exp">' + o.exp + "</span>" +
+              '<span class="re-arrow">←</span>' +
+              '<span class="re-typed">' + (o.typed || "—") + "</span></div>";
+          }).join("") + "</div>" +
+          '<button class="btn btn-primary btn-sm re-drill" id="btnMistakeDrill" type="button">تدرّب على اللي غلطت فيه</button>' +
+          (top.length ? letterBtn : "");
+      } else if (!ranErrors) {
+        erEl.innerHTML = '<div class="re-clean">جولة نضيفة — مفيش ولا غلطة</div>';
+      } else {
         erEl.innerHTML = '<span class="re-lbl">أكثر ما أخطأت فيه:</span>' + top.map(function (k) {
           return '<span class="re-chip">' + k + " ×" + App.toAr(ke2[k]) + "</span>";
-        }).join("") +
-        (bwRun.length >= 2
-          ? '<span class="re-lbl re-lbl-w">وكلماتها:</span>' + bwRun.map(function (w) {
-              return '<span class="re-chip re-chip-w">' + w + "</span>";
-            }).join("") + '<button class="btn btn-ghost btn-sm re-drill" id="btnRunWordDrill" type="button">تدرّب على كلمات هذا السباق</button>'
-          : "") +
-        '<button class="btn btn-ghost btn-sm re-drill" id="btnErrDrill" type="button">تدرّب على هذه الحروف</button>';
-      } else erEl.hidden = true;
+        }).join("") + letterBtn;
+      }
     }
 
     var gEl = $("#resGhost");
@@ -812,6 +852,8 @@
     if (erBox) erBox.addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest("#btnErrDrill") : null;
       if (b) App.startWeakDrill();
+      var mBtn = e.target.closest ? e.target.closest("#btnMistakeDrill") : null;
+      if (mBtn) App.startMistakeDrill(((R && R.wordErrors) || []).map(function (o) { return o.exp; }));
       var bwBtn = e.target.closest ? e.target.closest("#btnRunWordDrill") : null;
       if (bwBtn) App.startRunWordDrill(Object.keys((R && R.badWords) || {}));
     });
@@ -988,6 +1030,18 @@
       title: "تدريب على حروفي: " + letters.join(" "),
       text: text,
       key: "drill:" + App.hash(text)
+    });
+  };
+
+  /* سباق قصير على نفس الكلمات اللي غلط فيها، بنفس ترتيب ظهورها */
+  App.startMistakeDrill = function (words) {
+    words = (words || []).filter(function (w) { return w && w.trim().length > 1; }).slice(0, 5);
+    if (!words.length) return;
+    App.startRace({
+      mode: "drill",
+      title: "تدريب على اللي غلطت فيه",
+      text: words.concat(words).join(" "),
+      key: "mistakes:" + words.join("|")
     });
   };
 
