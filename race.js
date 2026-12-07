@@ -860,26 +860,37 @@
     }).join("");
 
     /* مقارنة بمرجع: متوسط الناس في العربي ٢٥ كلمة/دقيقة (المصادر: ٢٠–٣٠) */
+    /* المقارنة الأساسية بمتوسط اللاعب نفسه: من ١٠ جولات حقيقية (مش دروس
+       ومش جولات قصيرة) — لو أقل، الشريط كله بيختفي بدل ما يقارنه بمجهول.
+       الرقم المرجعي ٢٥ (متوسط المتعلمين) بيفضل سطر صغير تحت الشريط. */
     var cmpEl = $("#resCmp");
-    if (cmpEl) cmpEl.style.display = shortRun ? "none" : "";
-    if (cmpEl && !shortRun) {
-      /* مقياس ثابت ٠–١٠٠: المتوسط عنده ٢٥ ثابت، واللاعب هو اللي بيتحرك */
-      var AVG = 25, MAX = 100;
+    var hist = (D.history || []).filter(function (h) {
+      return h && h.mode !== "lesson" && (h.ms || 0) >= 15000 && h.wpm > 0;
+    });
+    var recent10 = hist.slice(-10);
+    var playerAvg = recent10.length ? Math.round(recent10.reduce(function (a, h) { return a + h.wpm; }, 0) / recent10.length) : 0;
+    var showCmp = !shortRun && hist.length >= 10;
+    if (cmpEl) cmpEl.style.display = showCmp ? "" : "none";
+    if (cmpEl && showCmp) {
+      /* مقياس ثابت ٠–١٠٠: العلامة على متوسطك، وإنت اللي بتتحرك */
+      var AVG = playerAvg, MAX = 100;
       var pctYou = Math.max(3, Math.min(100, run.wpm / MAX * 100));
       $("#cmpYou").textContent = App.toAr(run.wpm);
+      var avgEl = $("#cmpAvg");
+      if (avgEl) avgEl.textContent = App.toAr(playerAvg);
       $("#cmpFill").style.width = pctYou.toFixed(1) + "%";
       $("#cmpTick").style.insetInlineStart = (AVG / MAX * 100).toFixed(1) + "%";
       var cmpBarEl = $("#cmpBar");
       if (cmpBarEl) cmpBarEl.className = "cmp-bar" + (run.wpm > MAX ? " over" : "");
       var line;
       if (run.wpm > MAX) {
-        line = "عدّيت آخر الشريط — أسرع من المتوسط بكتير";
+        line = "عدّيت آخر الشريط — أسرع من المتوسط بكثير";
       } else if (run.wpm >= 75) {
-        line = "أسرع من المتوسط بكتير";
+        line = "أسرع من متوسطك بكثير";
       } else if (run.wpm >= AVG) {
-        line = "فوق المتوسط";
+        line = "فوق متوسطك";
       } else {
-        line = "فاضل " + App.toAr(AVG - run.wpm) + " كلمة/دقيقة وتوصل للمتوسط";
+        line = "فاضل " + App.toAr(AVG - run.wpm) + " كلمة/دقيقة وتوصل لمتوسطك";
       }
       $("#cmpLine").textContent = line;
     }
