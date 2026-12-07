@@ -248,6 +248,18 @@
       App.D.stats.bestAcc = 97;
       App.D.stats.finished = 14;
       App.nav("home");
+    } else if (what === "wordcard") {
+      App.D.stats.keyErrors = { "\u0636": 9, "\u0638": 7, "\u063a": 5 };
+      App.D.stats.badWords = { "\u0627\u0644\u0637\u0627\u0626\u0631": 4, "\u0645\u0633\u062a\u0634\u0641\u0649": 3, "\u0637\u0628\u064a\u0639\u0629": 3, "\u064a\u0633\u062a\u0637\u064a\u0639": 2, "\u0645\u062a\u0639\u0644\u0642": 2, "\u0627\u062e\u062a\u0644\u0641": 1 };
+      App.D.stats.finished = 12;
+      App.nav("stats");
+      window.scrollTo(0, 0);
+    } else if (what === "worddrill") {
+      App.D.stats.badWords = { "\u0627\u0644\u0637\u0627\u0626\u0631": 4, "\u0645\u0633\u062a\u0634\u0641\u0649": 3, "\u0637\u0628\u064a\u0639\u0629": 3, "\u064a\u0633\u062a\u0637\u064a\u0639": 2, "\u0645\u062a\u0639\u0644\u0642": 2, "\u0627\u062e\u062a\u0644\u0641": 1 };
+      App.startWordDrill();
+      var rw = App.__race();
+      document.getElementById("countdown").hidden = true;
+      document.title = "WORDDRILL mode=" + (rw ? rw.mode : "none") + " words=" + (rw ? rw.target.split(" ").length : 0);
     } else if (what === "weakhome") {
       App.D.stats.keyErrors = { "\u0636": 9, "\u0638": 7, "\u063a": 5, "\u0621": 4 };
       App.D.stats.finished = 12;

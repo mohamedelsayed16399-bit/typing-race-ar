@@ -723,3 +723,7 @@ body.light .lib-go{background:rgba(15,23,42,.03)}
 .combo-row{display:flex;justify-content:flex-start;min-height:0;margin:2px 0 0}
 .race-goal-row{display:flex;justify-content:center;margin:8px 0 2px}
 .race-goal-row .race-target{font-size:.68rem}
+
+/* أصعب كلماتي */
+.weak-word{font-size:.78rem;font-weight:800;padding:6px 10px;min-width:0;max-width:46%}
+.weak-word small{font-size:.62rem}

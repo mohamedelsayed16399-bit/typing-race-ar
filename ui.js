@@ -353,6 +353,21 @@
       wc.hidden = true;
     }
 
+    var bw = (D.stats.badWords || {});
+    var bwords = Object.keys(bw).filter(function (k) { return bw[k] > 0; })
+      .sort(function (a, b) { return bw[b] - bw[a]; }).slice(0, 6);
+    var wdCard = $("#wordCard");
+    if (wdCard) {
+      if (bwords.length >= 3) {
+        wdCard.hidden = false;
+        $("#weakWords").innerHTML = bwords.map(function (w) {
+          return '<div class="weak-l weak-word">' + esc(w) + "<small>" + App.toAr(bw[w]) + "</small></div>";
+        }).join("");
+      } else {
+        wdCard.hidden = true;
+      }
+    }
+
     App.drawChart();
   };
 
@@ -621,6 +636,9 @@
         if (t) App.startCustom(t.text);
       }
     });
+    var wdb = $("#btnWordDrill");
+    if (wdb) wdb.addEventListener("click", function () { App.startWordDrill(); });
+
     var wb = $("#btnWeakDrill");
     if (wb) wb.addEventListener("click", function () { App.startWeakDrill(); });
     $("#btnSound").addEventListener("click", function () {

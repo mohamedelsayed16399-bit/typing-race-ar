@@ -144,6 +144,7 @@
       raw: "",
       keystrokes: 0,
       errors: 0,
+      badWords: {},
       correct: 0,
       combo: 0,
       maxCombo: 0,
@@ -471,6 +472,11 @@
           updateCombo();
           var exp = R.target[i];
           if (exp && exp !== " ") R.keyErrors[exp] = (R.keyErrors[exp] || 0) + 1;
+          var tW = R.target, wS = i, wE = i;
+          while (wS > 0 && tW[wS - 1] !== " ") wS--;
+          while (wE < tW.length && tW[wE] !== " ") wE++;
+          var bw = tW.slice(wS, wE).replace(/[^\u0621-\u064Aa-zA-Z\u0660-\u0669]/g, "");
+          if (bw.length >= 3 && R.badWords) R.badWords[bw] = 1;
         }
       }
       if (hadError) App.audio.err(); else App.audio.click();
@@ -625,6 +631,15 @@
     Object.keys(race.keyErrors || {}).forEach(function (k) {
       s.keyErrors[k] = (s.keyErrors[k] || 0) + race.keyErrors[k];
     });
+    s.badWords = s.badWords || {};
+    Object.keys(race.badWords || {}).forEach(function (k) {
+      s.badWords[k] = (s.badWords[k] || 0) + 1;
+    });
+    var bwKeys = Object.keys(s.badWords);
+    if (bwKeys.length > 60) {
+      bwKeys.sort(function (x, y) { return s.badWords[y] - s.badWords[x]; })
+        .slice(60).forEach(function (k) { delete s.badWords[k]; });
+    }
     if (run.wpm > s.bestWpm) s.bestWpm = run.wpm;
     if (run.acc > s.bestAcc) s.bestAcc = run.acc;
     D.history = (D.history || []).concat([{
@@ -943,6 +958,25 @@
       title: "تدريب على حروفي: " + letters.join(" "),
       text: text,
       key: "drill:" + App.hash(text)
+    });
+  };
+
+  App.startWordDrill = function () {
+    var D = App.D;
+    var bw = (D.stats && D.stats.badWords) || {};
+    var words = Object.keys(bw).sort(function (a, b) { return bw[b] - bw[a]; }).slice(0, 16);
+    if (words.length < 3) { App.toast("لسه محتاج شوية سباقات — الكلمات الصعبة بتتجمّع لوحدها", "⚠"); return; }
+    var rnd = App.rng((Date.now() / 1000) | 0);
+    var picked = [];
+    while (picked.length < 14) {
+      picked.push(words[Math.floor(rnd() * words.length)]);
+    }
+    var text = picked.join(" ");
+    App.startRace({
+      mode: "worddrill",
+      title: "تدريب على كلماتي الصعبة",
+      text: text,
+      key: "worddrill:" + App.hash(text)
     });
   };
 
