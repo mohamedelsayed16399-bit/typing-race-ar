@@ -727,3 +727,7 @@ body.light .lib-go{background:rgba(15,23,42,.03)}
 /* أصعب كلماتي */
 .weak-word{font-size:.78rem;font-weight:800;padding:6px 10px;min-width:0;max-width:46%}
 .weak-word small{font-size:.62rem}
+
+.re-lbl-w{margin-top:2px}
+.re-chip-w{border-color:rgba(34,211,238,.35);color:var(--cyan);background:rgba(34,211,238,.1);font-weight:800}
+html[data-theme="light"] .re-chip-w{color:#0e7490;background:rgba(8,145,178,.1);border-color:rgba(8,145,178,.35)}

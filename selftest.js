@@ -260,6 +260,19 @@
       var rw = App.__race();
       document.getElementById("countdown").hidden = true;
       document.title = "WORDDRILL mode=" + (rw ? rw.mode : "none") + " words=" + (rw ? rw.target.split(" ").length : 0);
+    } else if (what === "resulterr") {
+      App.startQuick("medium");
+      var rr = App.__race();
+      document.getElementById("countdown").hidden = true;
+      var L = rr.target.length;
+      [0.18, 0.47, 0.76].forEach(function (f) {
+        var k = Math.round(L * f);
+        App.__type(rr.target.slice(0, k) + "\u0632");
+        App.__type(rr.target.slice(0, k));
+      });
+      App.__race().startAt = performance.now() - 40000;
+      App.__finishNow();
+      window.scrollTo(0, 0);
     } else if (what === "weakhome") {
       App.D.stats.keyErrors = { "\u0636": 9, "\u0638": 7, "\u063a": 5, "\u0621": 4 };
       App.D.stats.finished = 12;

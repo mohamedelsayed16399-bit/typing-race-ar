@@ -760,11 +760,17 @@
       var ke2 = (R && R.keyErrors) ? R.keyErrors : {};
       var top = Object.keys(ke2).filter(function (k) { return ke2[k] > 0; })
         .sort(function (a, b) { return ke2[b] - ke2[a]; }).slice(0, 4);
+      var bwRun = Object.keys((R && R.badWords) || {}).slice(0, 4);
       if (top.length) {
         erEl.hidden = false;
         erEl.innerHTML = '<span class="re-lbl">أكثر ما أخطأت فيه:</span>' + top.map(function (k) {
           return '<span class="re-chip">' + k + " ×" + App.toAr(ke2[k]) + "</span>";
         }).join("") +
+        (bwRun.length >= 2
+          ? '<span class="re-lbl re-lbl-w">وكلماتها:</span>' + bwRun.map(function (w) {
+              return '<span class="re-chip re-chip-w">' + w + "</span>";
+            }).join("") + '<button class="btn btn-ghost btn-sm re-drill" id="btnRunWordDrill" type="button">تدرّب على كلمات هذا السباق</button>'
+          : "") +
         '<button class="btn btn-ghost btn-sm re-drill" id="btnErrDrill" type="button">تدرّب على هذه الحروف</button>';
       } else erEl.hidden = true;
     }
@@ -792,6 +798,8 @@
     if (erBox) erBox.addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest("#btnErrDrill") : null;
       if (b) App.startWeakDrill();
+      var bwBtn = e.target.closest ? e.target.closest("#btnRunWordDrill") : null;
+      if (bwBtn) App.startRunWordDrill(Object.keys((R && R.badWords) || {}));
     });
     $("#btnAgain").addEventListener("click", function () {
       if (!App.lastRun) return App.nav("home");
@@ -958,6 +966,21 @@
       title: "تدريب على حروفي: " + letters.join(" "),
       text: text,
       key: "drill:" + App.hash(text)
+    });
+  };
+
+  App.startRunWordDrill = function (words) {
+    words = (words || []).filter(function (w) { return w && w.length > 2; }).slice(0, 12);
+    if (words.length < 2) { App.startWeakDrill(); return; }
+    var rnd = App.rng((Date.now() / 1000) | 0);
+    var picked = [];
+    while (picked.length < 12) picked.push(words[Math.floor(rnd() * words.length)]);
+    var text = picked.join(" ");
+    App.startRace({
+      mode: "worddrill",
+      title: "تدريب على كلمات هذا السباق",
+      text: text,
+      key: "worddrill:" + App.hash(text)
     });
   };
 
