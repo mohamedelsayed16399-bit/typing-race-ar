@@ -184,6 +184,28 @@
       document.getElementById("countdown").hidden = true;
       App.__type(rg.target);
       setTimeout(function () { App.nav("home"); window.scrollTo(0, 0); }, 300);
+    } else if (what === "toast") {
+      App.D.stats.finished = 0;
+      App.startQuick("easy");
+      var rt2 = App.__race();
+      document.getElementById("countdown").hidden = true;
+      App.__type(rt2.target);
+      setInterval(function () {
+        var a = window.ACHIEVEMENTS[2];
+        App.toast("وسام جديد: " + a.title, a.icon);
+      }, 900);
+    } else if (what === "lvlx") {
+      App.D.xp = parseInt(q.get("xp") || "0", 10);
+      App.nav("home");
+      document.title = "LVL " + document.getElementById("lvlNum").textContent + " | " +
+        document.getElementById("lvlNext").textContent + " | bar=" + document.getElementById("lvlBar").style.width;
+    } else if (what === "badges") {
+      App.D.achievements = { first_race: 1, wpm20: 1, wpm30: 1, wpm40: 1 };
+      App.nav("stats");
+      setTimeout(function () {
+        var g = document.getElementById("badgeGrid");
+        if (g) document.documentElement.scrollTop = g.getBoundingClientRect().top + window.scrollY - 70;
+      }, 400);
     } else if (what === "lvl") {
       App.D.xp = 430;
       App.D.stats.bestWpm = 52;
