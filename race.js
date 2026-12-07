@@ -928,6 +928,8 @@
         a.href = url;
         a.download = "sabaaq-" + run.wpm + "wpm.png";
         $("#sharePreview").hidden = false;
+        var nameRow = $("#shareNameRow");
+        if (nameRow) nameRow.hidden = !!(App.D.profile.name || "").trim();
         $("#sharePreview").scrollIntoView({ behavior: "smooth", block: "center" });
         return App.shareCardBlob().then(function (blob) {
           if (App.shareBlobUrl) { try { URL.revokeObjectURL(App.shareBlobUrl); } catch (e) {} }
@@ -935,6 +937,16 @@
           a.href = App.shareBlobUrl;
         });
       }).catch(function () { App.toast("تعذّر تجهيز الصورة للتنزيل", "⚠️"); });
+    });
+
+    var nameSave = $("#shareNameSave");
+    if (nameSave) nameSave.addEventListener("click", function () {
+      var inp = $("#shareNameIn");
+      var v = (inp && inp.value ? inp.value : "").trim().slice(0, 24);
+      if (v) { App.D.profile.name = v; App.save(); }
+      var row = $("#shareNameRow");
+      if (row) row.hidden = true;
+      $("#btnShare").click();
     });
 
     $("#shareNative").addEventListener("click", function () {
