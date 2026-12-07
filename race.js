@@ -165,7 +165,8 @@
       lastSample: 0,
       lastClickAt: 0,
       armed: false,
-      limitMs: cfg.limitMs || 0
+      limitMs: cfg.limitMs || 0,
+      challenge: cfg.challenge || null
     };
     if (cfg.limitMs) R.ghost = null;
     if (cfg.mode === "quick" && !App.D.settings.ghost) R.ghost = null;
@@ -673,6 +674,7 @@
       date: Date.now(), lessonId: R.lessonId, combo: R.maxCombo, limitMs: R.limitMs,
       words: R.limitMs ? wordIndexAt(R.pos) : 0,
       wordErrors: R.wordErrors, errors: R.errors,
+      challenge: R.challenge || null,
       /* جولة قصيرة: الرقم بيتحسب بس مش بيتعرض — قسمة على وقت صغير مش قياس */
       short: dur < 15000
     };
@@ -851,6 +853,8 @@
     if (run.acc === 100) flags.push({ t: "بلا خطأ" });
     if (run.ghostWin) flags.push({ t: "غلبت شبحك", gold: true });
     if (run.mode === "daily") flags.push({ t: "تحدي اليوم مكتمل", gold: true });
+    if (run.mode === "weekly") flags.push({ t: "تحدي الأسبوع", gold: true });
+    if (run.challenge) flags.push({ t: "تحدي وارد", gold: true });
     if (run.mode === "time") flags.push({ t: "٦٠ ثانية · " + App.toAr(run.words || 0) + " كلمة", gold: true });
     if (run.mode === "lesson" && stars === 3) flags.push({ t: "درس متقن" });
     if (run.mode === "lesson" && R && R.targetWpm && run.wpm >= R.targetWpm && stars < 3) flags.push({ t: "تجاوزت الهدف" });
@@ -893,6 +897,45 @@
         line = "فاضل " + App.toAr(AVG - run.wpm) + " كلمة/دقيقة وتوصل لمتوسطك";
       }
       $("#cmpLine").textContent = line;
+    }
+    /* تحدي وارد: رقم صاحبك هو المرجع — بيتعرض دايمًا حتى لو متوسطك لسه مش ظاهر */
+    if (run.challenge && run.challenge.wpm > 0 && !shortRun) {
+      var cw = Math.round(run.challenge.wpm);
+      var who = run.challenge.name ? String(run.challenge.name).slice(0, 24) : "اللي بعتلك التحدي";
+      var dw = Math.round(run.wpm) - cw;
+      var cLine = dw >= 0
+        ? "عدّيت تحدي " + who + " بـ " + App.toAr(dw) + " كلمة/دقيقة"
+        : "فاضل " + App.toAr(-dw) + " كلمة/دقيقة وتعدّي تحدي " + who + " (" + App.toAr(cw) + ")";
+      var cEl = $("#cmpChallenge");
+      if (!cEl) {
+        cEl = document.createElement("div");
+        cEl.id = "cmpChallenge";
+        cEl.className = "cmp-line";
+        var holder = $("#resCompare");
+        if (holder && holder.parentNode) holder.parentNode.insertBefore(cEl, holder);
+      }
+      cEl.hidden = false;
+      cEl.textContent = cLine;
+    }
+
+    // تحدي الأسبوع: أفضل نتيجة لك في الأسبوع ده
+    if (run.mode === "weekly" && run.key) {
+      var wEl = $("#resWeek");
+      if (!wEl) {
+        wEl = document.createElement("div");
+        wEl.id = "resWeek";
+        wEl.className = "res-compare";
+        var h2 = $("#resCompare");
+        if (h2 && h2.parentNode) h2.parentNode.insertBefore(wEl, h2.nextSibling);
+      }
+      var wkBest = 0;
+      (D.history || []).forEach(function (h) {
+        if (h && h.key === run.key && h.wpm > wkBest) wkBest = h.wpm;
+      });
+      wEl.hidden = false;
+      wEl.textContent = wkBest > run.wpm
+        ? "أفضل جولة في الأسبوع ده: " + App.toAr(Math.round(wkBest)) + " كلمة/دقيقة"
+        : "أفضل جولة لك في الأسبوع ده — " + App.toAr(Math.round(run.wpm)) + " كلمة/دقيقة";
     }
 
     var cmp = $("#resCompare");
@@ -1084,11 +1127,68 @@
   App.shareText = function () {
     var run = App.lastRun;
     if (!run) return "";
-    return "🚗 سباق الكتابة\n" +
-      "سرعتي: " + run.wpm + " كلمة/دقيقة\n" +
-      "الدقة: " + run.acc + "%\n" +
-      (App.D.profile.name ? App.D.profile.name + "\n" : "") +
-      "جرّب أنت: https://mohamedelsayed16399-bit.github.io/typing-race-ar/";
+    var link = App.challengeUrl(run);
+    return "🚗 سباق الكتابة — تحدي\n" +
+      (App.D.profile.name ? App.D.profile.name + ": " : "") + run.wpm + " كلمة/دقيقة · دقة " + run.acc + "%\n" +
+      "اكتب نفس النص وسابقني: " + link;
+  };
+
+  /* ---------- تحدي بالرابط (وارد وصادر) ---------- */
+  App.weekKey = function (d) {
+    var t = d ? new Date(d) : new Date();
+    var day = (t.getDay() + 6) % 7; // الاثنين = 0
+    var mon = new Date(t.getFullYear(), t.getMonth(), t.getDate() - day);
+    return mon.getFullYear() + "-" + (mon.getMonth() + 1) + "-" + mon.getDate();
+  };
+
+  App.encodeChallenge = function (o) {
+    try {
+      var s = JSON.stringify(o);
+      var b = btoa(unescape(encodeURIComponent(s)));
+      return b.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    } catch (e) { return ""; }
+  };
+  App.decodeChallenge = function (b) {
+    try {
+      var s = String(b || "").replace(/-/g, "+").replace(/_/g, "/");
+      while (s.length % 4) s += "=";
+      return JSON.parse(decodeURIComponent(escape(atob(s))));
+    } catch (e) { return null; }
+  };
+  App.challengeUrl = function (run) {
+    var base = location.origin + location.pathname.replace(/[^\/]*$/, "");
+    if (!/^https?:/.test(location.protocol)) base = "https://mohamedelsayed16399-bit.github.io/typing-race-ar/";
+    return base + "index.html?c=" + App.encodeChallenge({
+      t: run.text, ti: run.title, m: run.mode, w: Math.round(run.wpm), n: (App.D.profile.name || "")
+    });
+  };
+
+  App.startChallenge = function (data) {
+    if (!data || !data.t) return false;
+    var txt = String(data.t).slice(0, 900);
+    if (txt.replace(/\s+/g, " ").trim().length < 20) return false;
+    App.startRace({
+      mode: "challenge",
+      title: "تحدي وارد",
+      text: txt,
+      key: "challenge:" + App.hash(txt),
+      challenge: { wpm: Number(data.w) || 0, name: String(data.n || "").slice(0, 24) }
+    });
+    return true;
+  };
+
+  App.startWeekly = function () {
+    var wk = App.weekKey();
+    var pool = window.CONTENT.daily;
+    var di = Math.floor(App.rng(parseInt(App.hash("daily-" + App.todayKey()), 36))() * pool.length);
+    var wi = Math.floor(App.rng(parseInt(App.hash("weekly-" + wk), 36))() * pool.length);
+    if (wi === di && pool.length > 1) wi = (wi + 1) % pool.length; // مش نفس نص اليوم
+    App.startRace({
+      mode: "weekly",
+      title: "تحدي الأسبوع — " + new Date(wk.replace(/-/g, "/")).toLocaleDateString("ar-EG", { day: "numeric", month: "long" }),
+      text: pool[wi],
+      key: "weekly:" + wk
+    });
   };
 
   /* ---------- التهيئة ---------- */
