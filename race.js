@@ -824,51 +824,33 @@
     }
 
     var erEl = $("#resErrors");
-    if (erEl) {
-      var ke2 = (R && R.keyErrors) ? R.keyErrors : {};
-      var top = Object.keys(ke2).filter(function (k) { return ke2[k] > 0; })
-        .sort(function (a, b) { return ke2[b] - ke2[a]; }).slice(0, 4);
-      var wErrs = (R && R.wordErrors) || [];
-      var ranErrors = (R && R.errors) || 0;
-      var letterBtn = '<button class="btn btn-ghost btn-sm re-drill" id="btnErrDrill" type="button">تدرّب على الحروف</button>';
-      erEl.hidden = false;
-      erEl.classList.toggle("re-list", !!wErrs.length);
-      if (wErrs.length) {
-        erEl.innerHTML =
-          '<div class="re-head">الكلمات اللي غلطت فيها <span class="re-cnt">' + App.toAr(wErrs.length) + "</span></div>" +
-          '<div class="re-rows">' + wErrs.slice(0, 5).map(function (o) {
-            return '<div class="re-row"><span class="re-exp">' + o.exp + "</span>" +
-              '<span class="re-arrow">←</span>' +
-              '<span class="re-typed">' + (o.typed || "—") + "</span></div>";
-          }).join("") + "</div>" +
-          '<button class="btn btn-primary btn-sm re-drill" id="btnMistakeDrill" type="button">تدرّب على اللي غلطت فيه</button>' +
-          (top.length ? letterBtn : "");
-      } else if (!ranErrors) {
-        erEl.innerHTML = '<div class="re-clean">جولة نضيفة — مفيش ولا غلطة</div>';
-      } else {
-        erEl.innerHTML = '<span class="re-lbl">أكثر ما أخطأت فيه:</span>' + top.map(function (k) {
-          return '<span class="re-chip">' + k + " ×" + App.toAr(ke2[k]) + "</span>";
-        }).join("") + letterBtn;
-      }
-    }
+    if (erEl) erEl.hidden = true;
 
+    /* بلوك واحد: الكلمات اللي بتغلط فيها، بعدد أخطائها الكلي،
+       وجنب الكلمة اللي كتبته لو غلطت فيها في الجولة دي */
     var wkEl = $("#resWeak");
     if (wkEl) {
+      var typedMap = {};
+      ((R && R.wordErrors) || []).forEach(function (o) {
+        var k = stripMarks(o.exp).replace(/[^\u0621-\u064Aa-zA-Z\u0660-\u0669]/g, "");
+        if (k && !typedMap[k]) typedMap[k] = o.typed || "";
+      });
       var wkList = Object.keys(D.weak || {}).map(function (k) {
-        return { w: k, e: (D.weak[k] || {}).e || 0 };
+        return { w: k, e: (D.weak[k] || {}).e || 0, typed: typedMap[k] || "" };
       }).filter(function (o) { return o.e > 0; })
-        .sort(function (a, b) { return b.e - a.e; });
+        .sort(function (a, b) { return b.e - a.e; }).slice(0, 5);
       wkEl.hidden = false;
       if (wkList.length) {
-        wkEl.innerHTML = '<div class="re-head">اللي بتغلط فيه دايمًا <span class="re-cnt">' + App.toAr(wkList.length) + "</span></div>" +
-          '<div class="re-rows">' + wkList.slice(0, 5).map(function (o) {
-            return '<div class="re-row"><span class="re-exp">' + o.w + "</span>" +
-              '<span class="re-arrow">×</span>' +
-              '<span class="re-typed">' + App.toAr(o.e) + "</span></div>";
+        wkEl.innerHTML = '<div class="re-head">الكلمات اللي بتغلط فيها</div>' +
+          '<div class="re-rows">' + wkList.map(function (o) {
+            return '<div class="re-row"><span class="re-word"><span class="re-exp">' + o.w + "</span>" +
+              (o.typed ? '<span class="re-sub">كتبت: ' + o.typed + "</span>" : "") + "</span>" +
+              '<span class="re-times">×' + App.toAr(o.e) + "</span></div>";
           }).join("") + "</div>" +
-          '<button class="btn btn-primary btn-sm re-drill" id="btnRepeatDrill" type="button">تدرّب على اللي بتغلط فيه دايمًا</button>';
+          '<button class="btn btn-primary btn-sm re-drill" id="btnRepeatDrill" type="button">تدرّب على اللي بتغلط فيه</button>';
       } else {
-        wkEl.innerHTML = '<div class="re-clean">مفيش كلمات متكررة — تمام</div>';
+        wkEl.innerHTML = '<div class="re-clean">' +
+          ((R && R.errors) ? "مفيش كلمات متكررة — تمام" : "جولة نضيفة — مفيش ولا غلطة") + "</div>";
       }
     }
 
