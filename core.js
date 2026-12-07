@@ -369,7 +369,10 @@
     c.fillText(String(run.wpm), W / 2, 648);
     c.fillStyle = "rgba(233,238,252,.75)";
     c.font = "800 36px Cairo, Tahoma, sans-serif";
-    c.fillText("كلمة في الدقيقة", W / 2, 700);
+    c.fillText("كلمة في الدقيقة", W / 2, 694);
+    c.fillStyle = "#ffcf7a";
+    c.font = "900 44px Cairo, Tahoma, sans-serif";
+    c.fillText("تقدر تجيب أكتر؟", W / 2, 742);
 
     // الإحصاءات
     var stats = [
@@ -381,25 +384,25 @@
     stats.forEach(function (s, i) {
       var x = startX + i * (boxW + gap);
       c.fillStyle = "rgba(255,255,255,.06)";
-      roundRect(c, x, 730, boxW, 148, 28); c.fill();
+      roundRect(c, x, 768, boxW, 138, 26); c.fill();
       c.strokeStyle = "rgba(255,255,255,.1)"; c.lineWidth = 2;
-      roundRect(c, x, 730, boxW, 148, 28); c.stroke();
+      roundRect(c, x, 768, boxW, 138, 26); c.stroke();
       c.fillStyle = "#e9eefc";
       c.font = "900 54px Cairo, Tahoma, sans-serif";
-      c.fillText(s.v, x + boxW / 2, 796);
+      c.fillText(s.v, x + boxW / 2, 830);
       c.fillStyle = "rgba(233,238,252,.55)";
       c.font = "700 26px Cairo, Tahoma, sans-serif";
-      c.fillText(s.l, x + boxW / 2, 842);
+      c.fillText(s.l, x + boxW / 2, 874);
     });
 
     // النوع والسلسلة
     c.fillStyle = "rgba(233,238,252,.72)";
     c.font = "700 30px Cairo, Tahoma, sans-serif";
-    c.fillText(run.title || "سباق سريع", W / 2, 916);
+    c.fillText(run.title || "سباق سريع", W / 2, 922);
     if (D.daily.streak > 0) {
       c.fillStyle = "#ffcf7a";
       c.font = "800 28px Cairo, Tahoma, sans-serif";
-      c.fillText("سلسلة " + ar(D.daily.streak) + " يوم", W / 2, 958);
+      c.fillText("سلسلة " + ar(D.daily.streak) + " يوم", W / 2, 960);
     }
 
     // اللينك: شريحة واضحة ومقروءة
