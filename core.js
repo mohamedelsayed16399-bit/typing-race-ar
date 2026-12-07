@@ -56,7 +56,8 @@
     return {
       v: 2,
       profile: { name: "", created: Date.now() },
-      settings: { sound: true, keyboard: !isSmallScreen(), ghost: true, font: 1, light: false, kbUserSet: false },
+      settings: { sound: true, keyboard: !isSmallScreen(), ghost: true, font: 1, light: false, kbUserSet: false,
+        remind: { on: false, at: "20:00", last: "" } },
       stats: {
         races: 0, finished: 0, totalMs: 0, totalChars: 0,
         keystrokes: 0, errors: 0,
