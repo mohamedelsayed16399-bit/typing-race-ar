@@ -347,8 +347,8 @@
     c.lineWidth = 2;
     c.beginPath(); c.moveTo(150, 202); c.lineTo(W - 150, 202); c.stroke();
 
-    // شارة الرقم القياسي
-    if (run.newRecord) {
+    // شارة الرقم القياسي (مش على أول نتيجة في الوضع)
+    if (run.newRecord && run.prevModeBest > 0) {
       c.fillStyle = "rgba(245,158,11,.18)";
       roundRect(c, W / 2 - 152, 212, 304, 52, 26); c.fill();
       c.strokeStyle = "rgba(245,158,11,.55)"; c.lineWidth = 2;
