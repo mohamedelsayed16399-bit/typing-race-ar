@@ -318,8 +318,8 @@ html[data-theme="light"] .track{background:linear-gradient(180deg,#dfe8f6,#eef3f
 
 .kb{display:grid;gap:5px;margin-top:12px}
 .kb-row{display:flex;gap:5px;justify-content:center}
-.key{flex:1;max-width:42px;height:34px;border-radius:8px;border:1px solid var(--line);
-  background:rgba(255,255,255,.04);display:grid;place-items:center;font-size:.8rem;font-weight:700;
+.key{flex:1;min-width:0;min-height:44px;border-radius:10px;border:1px solid var(--line);
+  background:rgba(255,255,255,.04);display:grid;place-items:center;font-size:.95rem;font-weight:700;
   color:var(--muted);transition:.1s}
 .key.next{background:rgba(34,211,238,.22);border-color:var(--cyan);color:#fff;
   box-shadow:0 0 14px rgba(34,211,238,.4);transform:translateY(-2px)}
@@ -352,6 +352,21 @@ body.kb-open .race-hint{display:none}
 body.kb-open .kb{display:none}
 body.kb-open .kb-toggle{margin-top:6px;padding:7px}
 body.kb-open .app{padding-bottom:8px}
+/* لوحة الحروف مفتوحة: نصّ ٣ سطور وكارت أصغر عشان اللوحة تبان كاملة فوق */
+body.kb-on .view-race .race-top{margin:2px 0 6px}
+body.kb-on .view-race .race-stats{margin-bottom:8px;gap:6px}
+body.kb-on .view-race .rs{padding:6px 4px}
+body.kb-on .view-race .rs b{font-size:.95rem}
+body.kb-on .view-race .rs span{font-size:.58rem}
+/* على الشاشات القصيرة: الأرقام تتنحّى لما اللوحة مفتوحة عشان كل المفاتيح تبان */
+@media (max-height:700px){
+  body.kb-on .view-race .race-stats{display:none}
+  body.kb-on .view-race .race-goal-row:empty{display:none}
+  body.kb-on .view-race .type-text{max-height:calc(1.8em * 4 + 8px)}
+}
+body.kb-on .view-race .type-wrap{padding:9px 12px;min-height:0;flex:0 0 auto}
+body.kb-on .view-race .type-text{line-height:1.8;max-height:calc(1.8em * 3 + 8px)}
+body.kb-on .view-race .kb{margin-top:8px}
 
 /* شاشات قصيرة (آيفون SE وأمثاله): السباق كله يبان من غير قصّ */
 @media (max-height:700px) and (min-width:1px){
@@ -513,7 +528,6 @@ body.in-race .app{padding-bottom:14px}
 @media(max-width:380px){
   :root{--type-size:1.32rem}
   .brand-sub{display:none}
-  .key{height:30px;font-size:.72rem}
   .res-wpm b{font-size:3rem}
 }
 
