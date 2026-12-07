@@ -749,7 +749,8 @@
         erEl.hidden = false;
         erEl.innerHTML = '<span class="re-lbl">أكثر ما أخطأت فيه:</span>' + top.map(function (k) {
           return '<span class="re-chip">' + k + " ×" + App.toAr(ke2[k]) + "</span>";
-        }).join("");
+        }).join("") +
+        '<button class="btn btn-ghost btn-sm re-drill" id="btnErrDrill" type="button">تدرّب على هذه الحروف</button>';
       } else erEl.hidden = true;
     }
 
@@ -772,6 +773,11 @@
 
   /* ---------- أزرار النتيجة ---------- */
   App.bindResult = function () {
+    var erBox = $("#resErrors");
+    if (erBox) erBox.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("#btnErrDrill") : null;
+      if (b) App.startWeakDrill();
+    });
     $("#btnAgain").addEventListener("click", function () {
       if (!App.lastRun) return App.nav("home");
       var r = App.lastRun;
