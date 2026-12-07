@@ -673,6 +673,8 @@ html[data-theme="light"] .track.fast::after{opacity:.3;
 .re-word{display:flex;flex-direction:column;gap:2px;min-width:0}
 .re-sub{font-size:.7rem;font-weight:700;color:#f8a4ae;overflow-wrap:anywhere}
 .re-times{font-size:.95rem;font-weight:900;color:#f8a4ae;flex:0 0 auto}
+.re-note{font-size:.68rem;font-weight:700;color:var(--muted);text-align:center;line-height:1.5}
+html[data-theme="light"] .re-note{color:#475569}
 html[data-theme="light"] .re-typed{color:#b91c1c}
 html[data-theme="light"] .re-clean{color:#047857;background:rgba(4,120,87,.08);border-color:rgba(4,120,87,.3)}
 
