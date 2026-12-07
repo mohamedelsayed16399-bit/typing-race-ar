@@ -402,7 +402,7 @@ body.kb-on .view-race .kb{margin-top:8px}
   .view-result .res-wpm b{font-size:2.7rem}
   .view-result .res-stars{font-size:1.2rem;margin:4px 0}
   .view-result .res-name{margin-top:6px;font-size:.72rem}
-  .view-result .res-compare{margin-top:4px;font-size:.68rem}
+  .view-result .res-compare{margin-top:4px;font-size:.8rem}
   .result-actions{gap:6px}
   .result-actions .btn{padding:10px 14px}
   /* الرئيسية على الشاشات القصيرة: زر «تابع» يبان من غير سكرول */
@@ -463,7 +463,7 @@ body.kb-on .view-race .kb{margin-top:8px}
   box-shadow:0 0 20px rgba(245,158,11,.35)}
 .combo.pop{animation:comboPop .22s ease}
 @keyframes comboPop{0%{transform:scale(1)}45%{transform:scale(1.28)}100%{transform:scale(1)}}
-.res-compare{font-size:.74rem;font-weight:800;color:var(--muted);margin-top:8px;text-align:center}
+.res-compare{font-size:.84rem;font-weight:800;color:var(--muted);margin-top:8px;text-align:center}
 .res-compare.up{color:#7ef0b0}
 .res-compare.down{color:#f8a4ae}
 
@@ -491,7 +491,7 @@ html[data-theme="light"] .res-wpm b{background:linear-gradient(180deg,#0f172a,#0
 .res-stars .s{opacity:.18;transition:.3s}
 .res-stars .s.on{opacity:1;filter:drop-shadow(0 0 10px rgba(245,158,11,.8));transform:scale(1.05)}
 .res-flags{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-.flag{font-size:.7rem;font-weight:800;padding:5px 10px;border-radius:999px;
+.flag{font-size:.8rem;font-weight:800;padding:5px 10px;border-radius:999px;
   background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.35);color:#7ef0c4}
 .flag.gold{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.4);color:#ffd28a}
 html[data-theme="light"] .flag{color:#047857}
@@ -851,6 +851,9 @@ html[data-theme="light"] .continue-card.cc-hero{background:linear-gradient(120de
 
 /* شاشة النتيجة تاخد الشاشة بدل الفراغ */
 .view-result.active{display:flex;flex-direction:column;justify-content:flex-start;gap:10px;min-height:calc(var(--vvh,100dvh) - 150px);padding-bottom:18px}
+/* الكتلة تتوسّط رأسيًا بدل ما تفضل ملزوقة فوق وتسيب فراغ تحت (margin:auto آمن: لو المحتوى أطول من الشاشة بيرجع صفر) */
+.view-result.active > .result-card{margin-top:auto}
+.view-result.active > .result-actions{margin-bottom:auto}
 
 /* زر لوحة الحروف في الشريط العلوي (٤٤×٤٤ جنب X) بدل ما ياخد صف تحت */
 .kb-top{display:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;
@@ -881,9 +884,10 @@ html[data-theme='light'] .lp-bar{background:rgba(15,23,42,.1)}
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
 .cmp-fill{position:absolute;inset-inline-start:0;top:0;height:100%;border-radius:999px;
   background:linear-gradient(90deg,#0e7490,#22d3ee 55%,#7de7f7);min-width:6px}
-.cmp-tick{position:absolute;top:-5px;width:2px;height:24px;margin-inline-start:-1px;
+.cmp-tick{position:absolute;top:-5px;width:3px;height:24px;margin-inline-start:-1.5px;
   background:#ffcf7a;border-radius:2px;box-shadow:0 0 6px rgba(255,207,122,.7)}
-.cmp-line{margin-top:9px;font-size:.74rem;font-weight:800;color:#e9eefc;text-align:center}
+.cmp-line{margin-top:9px;font-size:.84rem;font-weight:800;color:#e9eefc;text-align:center}
+.cmp-ref{margin-top:6px;font-size:.72rem;font-weight:700;color:var(--muted);text-align:center}
 html[data-theme="light"] .cmp-line{color:#0f172a}
 html[data-theme="light"] .cmp-bar{background:rgba(15,23,42,.12)}
 /* عدّيت آخر الشريط: علامة صغيرة في الطرف */
