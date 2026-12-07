@@ -498,6 +498,7 @@ html[data-theme="light"] .flag.gold{color:#92400e}
 .result-actions .btn:first-child{grid-column:1/-1}
 .share-preview{margin-top:14px;border:1px solid var(--line);border-radius:18px;padding:12px;background:var(--card)}
 .share-preview img{width:100%;border-radius:12px;display:block;margin-bottom:10px}
+.share-hint{margin:8px 2px 0;font-size:.74rem;line-height:1.7;color:var(--muted);text-align:center}
 
 /* ===== الشريط السفلي ===== */
 .tabbar{position:fixed;bottom:0;left:0;right:0;z-index:40;display:flex;justify-content:space-around;
