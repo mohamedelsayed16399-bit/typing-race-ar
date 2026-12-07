@@ -307,11 +307,32 @@
       { v: App.toAr(s.finished), l: "سباق مكتمل" },
       { v: App.toAr(s.totalChars), l: "حرف مكتوب" },
       { v: App.toAr(totalMin), l: "دقيقة تدريب" },
-      { v: App.toAr(D.daily.streak), l: "سلسلة الأيام" }
+      { v: App.toAr(D.daily.streak), l: "سلسلة الأيام" },
+      { v: App.toAr(s.bestStreak || 0), l: "أطول سلسلة" },
+      { v: App.toAr(Object.keys(D.seen || {}).length), l: "نص خلّصته" }
     ];
     $("#statsGrid").innerHTML = items.map(function (i) {
       return '<div class="stat-box"><b>' + i.v + "</b><span>" + i.l + "</span></div>";
     }).join("");
+
+    /* تقدّمك في كل مستوى: كم نص خلّصت من كل مستوى */
+    var lpBox = $("#levelProgress");
+    if (lpBox) {
+      var seenMap = D.seen || {};
+      var pools = (window.CONTENT && window.CONTENT.quick) || {};
+      var names = [["easy", "سهل"], ["medium", "متوسط"], ["hard", "متقدم"]];
+      lpBox.innerHTML = names.map(function (n) {
+        var arr = pools[n[0]] || [];
+        var done = 0;
+        arr.forEach(function (t) { if (seenMap[App.hash(t)]) done++; });
+        var pct = arr.length ? Math.round((done / arr.length) * 100) : 0;
+        return '<div class="lp-row">' +
+          '<span class="lp-name">' + n[1] + "</span>" +
+          '<span class="lp-bar"><i style="width:' + pct + '%"></i></span>' +
+          '<span class="lp-num">' + App.toAr(done) + " من " + App.toAr(arr.length) + "</span>" +
+          "</div>";
+      }).join("");
+    }
 
     // أفضل نتيجة في كل وضع
     var mbEl = $("#modeBest");
