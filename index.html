@@ -60,12 +60,16 @@
           <h1 id="greetTitle">أهلًا بك في سباق الكتابة</h1>
           <p id="greetSub">اختبر سرعتك في الطباعة العربية، وتدرّب مع أشباحك حتى تصبح أسرع.</p>
         </div>
-        <div class="hero-stats">
+        <div class="newbie" id="newbieBlock" hidden>
+          <p class="nb-line">اكتب الجملة اللي هتظهرلك بالسرعة اللي تقدر عليها</p>
+          <button class="btn btn-primary nb-btn" id="nbStart" type="button">ابدأ الكتابة</button>
+        </div>
+        <div class="hero-stats" id="heroStats">
           <div class="mini"><b id="homeBest">0</b><span>أفضل سرعة<i class="u">كلمة/د</i></span></div>
           <div class="mini"><b id="homeAcc">0٪</b><span>دقة</span></div>
           <div class="mini"><b id="homeRaces">0</b><span>سباق</span></div>
         </div>
-        <div class="lvl-row">
+        <div class="lvl-row" id="heroLvl">
           <div class="lvl-top">
             <span class="lvl-badge">المستوى <b id="lvlNum">1</b></span>
             <span class="lvl-next" id="lvlNext">—</span>
@@ -83,7 +87,7 @@
       </div>
 
       <div class="quick-grid">
-        <button class="tile tile-primary" data-go="quick" data-diff="medium">
+        <button class="tile tile-primary" id="tileQuick" data-go="quick" data-diff="medium">
           <span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4.5h11l-1.7 3.3a1 1 0 0 0 0 .9l1.7 3.3H5z"/><path d="M7.2 7.2h2.1M11.2 7.2h2.1M9.2 10h2.1M13.2 10h2.1"/></svg></span>
           <span class="tile-title">سباق سريع</span>
           <span class="tile-desc">نص عشوائي وابدأ فورًا</span>
