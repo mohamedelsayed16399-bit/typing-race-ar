@@ -454,19 +454,60 @@
     App.libDiff = diff;
     var pool = (window.CONTENT.quick || {})[diff] || [];
     var seen = App.D.seen || {};
-    box.innerHTML = pool.length
-      ? pool.map(function (t, i) {
+    var searchEl = $("#libSearch");
+    var term = (searchEl && searchEl.value ? searchEl.value : "").trim();
+    var nTerm = term ? App.norm(term) : "";
+    var idx = [];
+    pool.forEach(function (t, i) {
+      if (!nTerm || App.norm(String(t)).indexOf(nTerm) > -1) idx.push(i);
+    });
+    /* ترتيب حسب عدد الكلمات: الأقصر أولًا أو الأطول أولًا */
+    var wc = {};
+    pool.forEach(function (t, i) { wc[i] = String(t).split(/\s+/).filter(Boolean).length; });
+    var dir = App.libSort === "long" ? -1 : 1;
+    idx.sort(function (a, b) { return (wc[a] - wc[b]) * dir || a - b; });
+    /* عدّاد على كل تاب مستوى */
+    var allQ = window.CONTENT.quick || {};
+    App.$$("#libChips .diff-chip").forEach(function (ch) {
+      var k = ch.getAttribute("data-libdiff");
+      ch.textContent = (ch.getAttribute("data-label") || "") + " " + App.toAr((allQ[k] || []).length);
+    });
+    var sortBtn = $("#libSort");
+    if (sortBtn) sortBtn.textContent = App.libSort === "long" ? "الأطول" : "الأقصر";
+    var cnt = $("#libCount");
+    if (cnt) {
+      if (nTerm) { cnt.textContent = App.toAr(idx.length) + " نتيجة"; }
+      else {
+        var all = window.CONTENT.quick || {}, tot = 0;
+        Object.keys(all).forEach(function (k) { tot += (all[k] || []).length; });
+        cnt.textContent = App.toAr(tot) + " نص";
+      }
+    }
+    box.innerHTML = !pool.length
+      ? '<div class="empty" style="padding:18px">لا نصوص في هذا المستوى.</div>'
+      : !idx.length
+      ? '<div class="empty" style="padding:18px">مفيش نص فيه «' + esc(term) + '»</div>'
+      : idx.map(function (i) {
+          var t = pool[i];
           var words = String(t).split(/\s+/).filter(Boolean).length;
           var done = !!seen[App.hash(t)];
+          /* معاينة تنتهي عند آخر كلمة كاملة بدل ما تقصّ نص كلمة */
+          var full = String(t), prev = "";
+          if (full.length > 72) {
+            prev = full.slice(0, 72);
+            var cut = prev.lastIndexOf(" ");
+            prev = (cut > 30 ? prev.slice(0, cut) : prev) + "…";
+          } else {
+            prev = full;
+          }
           return '<div class="lib-item' + (done ? " done" : "") + '">' +
             '<button class="lib-go" data-lib="' + i + '" type="button">' +
-              '<span class="lib-txt">' + esc(String(t).slice(0, 72)) + (t.length > 72 ? "…" : "") + "</span>" +
+              '<span class="lib-txt">' + esc(prev) + "</span>" +
               '<span class="lib-meta">' + App.toAr(words) + " كلمة" + (done ? " · جربته قبل كده" : "") + "</span>" +
             "</button>" +
             '<button class="lib-play" data-libplay="' + i + '" type="button" aria-label="ابدأ هذا النص">▶</button>' +
           "</div>";
-        }).join("")
-      : '<div class="empty" style="padding:18px">لا نصوص في هذا المستوى.</div>';
+        }).join("");
   };
 
   App.bindSettings = function () {
@@ -585,13 +626,28 @@
     if (libBtn) libBtn.addEventListener("click", function () {
       $("#libSheet").hidden = false;
       App.renderLib(App.libDiff || App.D.settings.diff || "medium");
+      var lw = $("#libList"); if (lw) lw.scrollTop = 0;
       App.$$("#libChips .diff-chip").forEach(function (x) {
         x.classList.toggle("active", x.getAttribute("data-libdiff") === (App.libDiff || App.D.settings.diff || "medium"));
       });
       App.audio.click();
     });
     var libClose = $("#libClose");
-    if (libClose) libClose.addEventListener("click", function () { $("#libSheet").hidden = true; });
+    if (libClose) libClose.addEventListener("click", function () {
+      $("#libSheet").hidden = true;
+      var se = $("#libSearch"); if (se) se.value = "";
+    });
+    var libSort = $("#libSort");
+    if (libSort) libSort.addEventListener("click", function () {
+      App.libSort = App.libSort === "long" ? "short" : "long";
+      App.renderLib(App.libDiff || App.D.settings.diff || "medium");
+      var lw3 = $("#libList"); if (lw3) lw3.scrollTop = 0;
+    });
+    var libSearch = $("#libSearch");
+    if (libSearch) libSearch.addEventListener("input", function () {
+      App.renderLib(App.libDiff || App.D.settings.diff || "medium");
+      var lw2 = $("#libList"); if (lw2) lw2.scrollTop = 0;
+    });
     App.$$("#libChips .diff-chip").forEach(function (b) {
       b.addEventListener("click", function () {
         App.$$("#libChips .diff-chip").forEach(function (x) { x.classList.toggle("active", x === b); });
