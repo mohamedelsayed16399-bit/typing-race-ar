@@ -743,7 +743,9 @@
     var wrongSet = {};
     (R.wordErrors || []).forEach(function (o) { wrongSet[stripMarks(o.exp)] = 1; });
     var seenW = {};
-    (R.words || []).forEach(function (w) {
+    /* التدريب مش بيغيّر القايمة: لا بيزوّد ولا بيشيل.
+       الكلمة بتقل أو بتخرج في السباق الحقيقي بس */
+    if (run.mode !== "drill") (R.words || []).forEach(function (w) {
       var raw = stripMarks(w.text);
       var key = raw.replace(/[^\u0621-\u064Aa-zA-Z\u0660-\u0669]/g, "");
       if (key.length < 2 || seenW[key]) return;
@@ -847,7 +849,8 @@
               (o.typed ? '<span class="re-sub">كتبت: ' + o.typed + "</span>" : "") + "</span>" +
               '<span class="re-times">×' + App.toAr(o.e) + "</span></div>";
           }).join("") + "</div>" +
-          '<button class="btn btn-primary btn-sm re-drill" id="btnRepeatDrill" type="button">تدرّب على اللي بتغلط فيه</button>';
+          '<button class="btn btn-primary btn-sm re-drill" id="btnRepeatDrill" type="button">تدرّب على اللي بتغلط فيه</button>' +
+          '<div class="re-note">التدريب مش بيشيل الكلمة — لازم تكتبها صح في السباق</div>';
       } else {
         wkEl.innerHTML = '<div class="re-clean">' +
           ((R && R.errors) ? "مفيش كلمات متكررة — تمام" : "جولة نضيفة — مفيش ولا غلطة") + "</div>";
