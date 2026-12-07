@@ -293,6 +293,10 @@
     <section class="view view-race" id="view-race">
       <div class="race-top">
         <button class="icon-btn" id="btnQuit" title="خروج">✕</button>
+        <button class="icon-btn kb-top" id="btnKb" type="button" aria-pressed="false" title="لوحة الحروف" aria-label="لوحة الحروف">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.6" y="6.4" width="18.8" height="11.2" rx="2.2"/><path d="M6.4 10h.01M9.6 10h.01M12.8 10h.01M16 10h.01M7.6 13.8h8.8"/></svg>
+          <span id="btnKbLabel" class="sr-only">لوحة الحروف</span>
+        </button>
         <div class="race-mode" id="raceMode">سباق سريع</div>
         <div class="race-timer" id="raceTimer">0:00</div>
       </div>
@@ -339,10 +343,6 @@
       </div>
 
       <div class="kb" id="kb" aria-hidden="true"></div>
-      <button class="kb-toggle" id="btnKb" type="button" aria-pressed="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.6" y="6.4" width="18.8" height="11.2" rx="2.2"/><path d="M6.4 10h.01M9.6 10h.01M12.8 10h.01M16 10h.01M7.6 13.8h8.8"/></svg>
-        <span id="btnKbLabel">لوحة الحروف</span>
-      </button>
 
       <div class="race-hint" id="raceHint">اضغط على النص ثم اكتب</div>
     </section>
