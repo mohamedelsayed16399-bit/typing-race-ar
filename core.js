@@ -359,6 +359,10 @@
     }
 
     // السطر الكبير: الاسم + الرقم في نفس السطر
+    // لو مفيش شارة رقم قياسي، الكتلة الوسطى بتتقرب لفوق عشان ميسيبش فراغ
+    var hasBadge = run.newRecord && run.prevModeBest > 0;
+    var SH = hasBadge ? -53 : -84;
+    var SS = SH + 40;
     c.textAlign = "center";
     var shortRun = !!run.short;
     var line = shortRun ? (name + " خلّص في " + App.fmtTime(run.ms)) : (name + " وصل " + run.wpm);
@@ -369,24 +373,24 @@
       c.font = "900 " + fs + "px Cairo, Tahoma, sans-serif";
     }
     c.fillStyle = "#7de7f7";
-    c.fillText(line, W / 2, 470);
+    c.fillText(line, W / 2, 470 + SH);
     c.fillStyle = "rgba(233,238,252,.6)";
     c.font = "800 34px Cairo, Tahoma, sans-serif";
-    if (!shortRun) c.fillText("كلمة في الدقيقة", W / 2, 540);
+    if (!shortRun) c.fillText("كلمة في الدقيقة", W / 2, 540 + SH);
 
     // سطر الطلب
     c.fillStyle = "#ffcf7a";
     c.font = "900 46px Cairo, Tahoma, sans-serif";
-    c.fillText("تقدر تجيب أكتر؟", W / 2, 604);
+    c.fillText("تقدر تجيب أكتر؟", W / 2, 604 + SH);
 
     // اللينك في شريحة مقروءة
     c.fillStyle = "rgba(34,211,238,.14)";
-    roundRect(c, W / 2 - 420, 640, 840, 62, 31); c.fill();
+    roundRect(c, W / 2 - 420, 640 + SH, 840, 62, 31); c.fill();
     c.strokeStyle = "rgba(34,211,238,.45)"; c.lineWidth = 2;
-    roundRect(c, W / 2 - 420, 640, 840, 62, 31); c.stroke();
+    roundRect(c, W / 2 - 420, 640 + SH, 840, 62, 31); c.stroke();
     c.fillStyle = "#b6f0fa";
     c.font = "800 30px Cairo, Tahoma, sans-serif";
-    c.fillText("mohamedelsayed16399-bit.github.io/typing-race-ar", W / 2, 682);
+    c.fillText("mohamedelsayed16399-bit.github.io/typing-race-ar", W / 2, 682 + SH);
 
     // الإحصاءات (صغيرة تحت)
     /* الجولة القصيرة: الوقت أصلاً في العنوان، فمش بنكرره في صندوق */
@@ -402,15 +406,15 @@
     stats.forEach(function (s, i) {
       var x = startX + i * (boxW + gap);
       c.fillStyle = "rgba(255,255,255,.06)";
-      roundRect(c, x, 752, boxW, 118, 24); c.fill();
+      roundRect(c, x, 752 + SS, boxW, 118, 24); c.fill();
       c.strokeStyle = "rgba(255,255,255,.1)"; c.lineWidth = 2;
-      roundRect(c, x, 752, boxW, 118, 24); c.stroke();
+      roundRect(c, x, 752 + SS, boxW, 118, 24); c.stroke();
       c.fillStyle = "#e9eefc";
       c.font = "900 44px Cairo, Tahoma, sans-serif";
-      c.fillText(s.v, x + boxW / 2, 806);
+      c.fillText(s.v, x + boxW / 2, 806 + SS);
       c.fillStyle = "rgba(233,238,252,.55)";
       c.font = "700 24px Cairo, Tahoma, sans-serif";
-      c.fillText(s.l, x + boxW / 2, 846);
+      c.fillText(s.l, x + boxW / 2, 846 + SS);
     });
 
     // النوع والسلسلة
