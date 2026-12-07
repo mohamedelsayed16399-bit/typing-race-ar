@@ -648,7 +648,8 @@
     var acc = R.keystrokes ? Math.round(((R.keystrokes - R.errors) / R.keystrokes) * 100) : 100;
     /* حماية من القياس المستحيل: لصق أو اقتراحات كيبورد بتحقن نص كامل في لحظة،
        فالناتج بيطلع رقم مش بشري. ده خطأ قياس مش نتيجة: مش بيتحفظ ومفيش بطاقة. */
-    if (wpm > 200 || dur < 1000) {
+    var cps = chars / Math.max(0.001, dur / 1000);
+    if (cps > 12 || wpm > 200 || dur < 1000) {
       R.done = true;
       App.toast("الجولة مش محسوبة — السرعة مش منطقية. اكتب النص بإيدك", "⚠️");
       setTimeout(function () { App.nav("home"); }, 60);
@@ -660,7 +661,9 @@
       wpm: wpm, acc: acc, ms: Math.round(dur), chars: chars,
       date: Date.now(), lessonId: R.lessonId, combo: R.maxCombo, limitMs: R.limitMs,
       words: R.limitMs ? wordIndexAt(R.pos) : 0,
-      wordErrors: R.wordErrors, errors: R.errors
+      wordErrors: R.wordErrors, errors: R.errors,
+      /* جولة قصيرة: الرقم بيتحسب بس مش بيتعرض — قسمة على وقت صغير مش قياس */
+      short: dur < 15000
     };
     App.saveRun(run, R);
     App.audio.win();
@@ -784,8 +787,20 @@
     var D = App.D;
     $("#resMode").textContent = run.title;
     $("#resDate").textContent = new Date(run.date).toLocaleDateString("ar-EG", { day: "numeric", month: "long" });
-    $("#resWpm").textContent = App.toAr(run.wpm);
-    $("#resWpm").style.fontSize = String(run.wpm).length >= 3 ? "2.9rem" : "";
+    var shortRun = !!run.short;
+    var wpmSpan = $("#resWpm").parentNode.querySelector("span");
+    var sideBoxes = document.querySelectorAll("#view-result .res-side > div");
+    if (shortRun) {
+      $("#resWpm").textContent = App.toAr((run.ms / 1000).toFixed(1));
+      $("#resWpm").style.fontSize = "2.9rem";
+      if (wpmSpan) wpmSpan.textContent = "ثانية";
+      if (sideBoxes[1]) sideBoxes[1].style.display = "none";
+    } else {
+      $("#resWpm").textContent = App.toAr(run.wpm);
+      $("#resWpm").style.fontSize = String(run.wpm).length >= 3 ? "2.9rem" : "";
+      if (wpmSpan) wpmSpan.textContent = "كلمة في الدقيقة";
+      if (sideBoxes[1]) sideBoxes[1].style.display = "";
+    }
     $("#resAcc").textContent = App.toAr(run.acc) + "%";
     $("#resTime").textContent = App.toAr((run.ms / 1000).toFixed(1)) + "ث";
     $("#resName").textContent = (D.profile.name ? D.profile.name + " — " : "") + "سباق الكتابة";
@@ -812,13 +827,15 @@
     if (run.mode === "time") flags.push({ t: "٦٠ ثانية · " + App.toAr(run.words || 0) + " كلمة", gold: true });
     if (run.mode === "lesson" && stars === 3) flags.push({ t: "درس متقن" });
     if (run.mode === "lesson" && R && R.targetWpm && run.wpm >= R.targetWpm && stars < 3) flags.push({ t: "تجاوزت الهدف" });
+    if (shortRun) flags.push({ t: "جولة قصيرة — الوقت والدقة بس" });
     $("#resFlags").innerHTML = flags.map(function (f) {
       return '<span class="flag' + (f.gold ? " gold" : "") + '">' + f.t + "</span>";
     }).join("");
 
     /* مقارنة بمرجع: متوسط الناس في العربي ٢٥ كلمة/دقيقة (المصادر: ٢٠–٣٠) */
     var cmpEl = $("#resCmp");
-    if (cmpEl) {
+    if (cmpEl) cmpEl.style.display = shortRun ? "none" : "";
+    if (cmpEl && !shortRun) {
       /* مقياس ثابت ٠–١٠٠: المتوسط عنده ٢٥ ثابت، واللاعب هو اللي بيتحرك */
       var AVG = 25, MAX = 100;
       var pctYou = Math.max(3, Math.min(100, run.wpm / MAX * 100));
@@ -841,7 +858,8 @@
     }
 
     var cmp = $("#resCompare");
-    if (cmp) {
+    if (cmp) cmp.style.display = shortRun ? "none" : "";
+    if (cmp && !shortRun) {
       var pb = run.prevModeBest || 0;
       cmp.className = "res-compare";
       if (!pb) {
