@@ -358,61 +358,65 @@
       c.fillText("رقم قياسي جديد", W / 2, 248);
     }
 
-    // الاسم
-    c.fillStyle = "rgba(233,238,252,.85)";
-    c.font = "800 42px Cairo, Tahoma, sans-serif";
-    c.fillText(name, W / 2, 330);
-
-    // الرقم الكبير
+    // السطر الكبير: الاسم + الرقم في نفس السطر
+    c.textAlign = "center";
+    var line = name + " وصل " + run.wpm;
+    var fs = 132;
+    c.font = "900 " + fs + "px Cairo, Tahoma, sans-serif";
+    while (c.measureText(line).width > W - 170 && fs > 56) {
+      fs -= 6;
+      c.font = "900 " + fs + "px Cairo, Tahoma, sans-serif";
+    }
     c.fillStyle = "#7de7f7";
-    c.font = "900 300px Cairo, Tahoma, sans-serif";
-    c.fillText(String(run.wpm), W / 2, 648);
-    c.fillStyle = "rgba(233,238,252,.75)";
-    c.font = "800 36px Cairo, Tahoma, sans-serif";
-    c.fillText("كلمة في الدقيقة", W / 2, 694);
-    c.fillStyle = "#ffcf7a";
-    c.font = "900 44px Cairo, Tahoma, sans-serif";
-    c.fillText("تقدر تجيب أكتر؟", W / 2, 742);
+    c.fillText(line, W / 2, 470);
+    c.fillStyle = "rgba(233,238,252,.6)";
+    c.font = "800 34px Cairo, Tahoma, sans-serif";
+    c.fillText("كلمة في الدقيقة", W / 2, 556);
 
-    // الإحصاءات
+    // سطر الطلب
+    c.fillStyle = "#ffcf7a";
+    c.font = "900 46px Cairo, Tahoma, sans-serif";
+    c.fillText("تقدر تجيب أكتر؟", W / 2, 600);
+
+    // اللينك في شريحة مقروءة
+    c.fillStyle = "rgba(34,211,238,.14)";
+    roundRect(c, W / 2 - 420, 640, 840, 62, 31); c.fill();
+    c.strokeStyle = "rgba(34,211,238,.45)"; c.lineWidth = 2;
+    roundRect(c, W / 2 - 420, 640, 840, 62, 31); c.stroke();
+    c.fillStyle = "#b6f0fa";
+    c.font = "800 30px Cairo, Tahoma, sans-serif";
+    c.fillText("mohamedelsayed16399-bit.github.io/typing-race-ar", W / 2, 682);
+
+    // الإحصاءات (صغيرة تحت)
     var stats = [
       { v: run.acc + "٪", l: "الدقة" },
       { v: App.fmtTime(run.ms), l: "الوقت" },
       { v: ar(run.chars), l: "حرفًا" }
     ];
-    var boxW = 300, gap = 30, startX = (W - (boxW * 3 + gap * 2)) / 2;
+    var boxW = 290, gap = 28, startX = (W - (boxW * 3 + gap * 2)) / 2;
     stats.forEach(function (s, i) {
       var x = startX + i * (boxW + gap);
       c.fillStyle = "rgba(255,255,255,.06)";
-      roundRect(c, x, 768, boxW, 138, 26); c.fill();
+      roundRect(c, x, 752, boxW, 118, 24); c.fill();
       c.strokeStyle = "rgba(255,255,255,.1)"; c.lineWidth = 2;
-      roundRect(c, x, 768, boxW, 138, 26); c.stroke();
+      roundRect(c, x, 752, boxW, 118, 24); c.stroke();
       c.fillStyle = "#e9eefc";
-      c.font = "900 54px Cairo, Tahoma, sans-serif";
-      c.fillText(s.v, x + boxW / 2, 830);
+      c.font = "900 44px Cairo, Tahoma, sans-serif";
+      c.fillText(s.v, x + boxW / 2, 806);
       c.fillStyle = "rgba(233,238,252,.55)";
-      c.font = "700 26px Cairo, Tahoma, sans-serif";
-      c.fillText(s.l, x + boxW / 2, 874);
+      c.font = "700 24px Cairo, Tahoma, sans-serif";
+      c.fillText(s.l, x + boxW / 2, 846);
     });
 
     // النوع والسلسلة
     c.fillStyle = "rgba(233,238,252,.72)";
     c.font = "700 30px Cairo, Tahoma, sans-serif";
-    c.fillText(run.title || "سباق سريع", W / 2, 922);
+    c.fillText(run.title || "سباق سريع", W / 2, 924);
     if (D.daily.streak > 0) {
       c.fillStyle = "#ffcf7a";
       c.font = "800 28px Cairo, Tahoma, sans-serif";
-      c.fillText("سلسلة " + ar(D.daily.streak) + " يوم", W / 2, 960);
+      c.fillText("سلسلة " + ar(D.daily.streak) + " يوم", W / 2, 966);
     }
-
-    // اللينك: شريحة واضحة ومقروءة
-    c.fillStyle = "rgba(34,211,238,.14)";
-    roundRect(c, W / 2 - 420, 986, 840, 62, 31); c.fill();
-    c.strokeStyle = "rgba(34,211,238,.45)"; c.lineWidth = 2;
-    roundRect(c, W / 2 - 420, 986, 840, 62, 31); c.stroke();
-    c.fillStyle = "#b6f0fa";
-    c.font = "800 30px Cairo, Tahoma, sans-serif";
-    c.fillText("mohamedelsayed16399-bit.github.io/typing-race-ar", W / 2, 1028);
 
     return cv.toDataURL("image/png");
   };
