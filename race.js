@@ -646,6 +646,14 @@
       chars = R.target.length;
     }
     var acc = R.keystrokes ? Math.round(((R.keystrokes - R.errors) / R.keystrokes) * 100) : 100;
+    /* حماية من القياس المستحيل: لصق أو اقتراحات كيبورد بتحقن نص كامل في لحظة،
+       فالناتج بيطلع رقم مش بشري. ده خطأ قياس مش نتيجة: مش بيتحفظ ومفيش بطاقة. */
+    if (wpm > 200 || dur < 1000) {
+      R.done = true;
+      App.toast("الجولة مش محسوبة — السرعة مش منطقية. اكتب النص بإيدك", "⚠️");
+      setTimeout(function () { App.nav("home"); }, 60);
+      return;
+    }
     R.samples.push({ t: Math.round(dur), p: R.limitMs ? +(R.pos / R.target.length).toFixed(3) : 1 });
     var run = {
       mode: R.mode, title: R.title, text: R.text, key: R.key,
@@ -811,18 +819,21 @@
     /* مقارنة بمرجع: متوسط الناس في العربي ٢٥ كلمة/دقيقة (المصادر: ٢٠–٣٠) */
     var cmpEl = $("#resCmp");
     if (cmpEl) {
-      var AVG = 25;
-      var step = run.wpm <= 50 ? 50 : Math.ceil(run.wpm / 25) * 25;
-      var pctYou = Math.max(4, Math.min(100, run.wpm / step * 100));
-      var pctAvg = Math.min(100, AVG / step * 100);
+      /* مقياس ثابت ٠–١٠٠: المتوسط عنده ٢٥ ثابت، واللاعب هو اللي بيتحرك */
+      var AVG = 25, MAX = 100;
+      var pctYou = Math.max(3, Math.min(100, run.wpm / MAX * 100));
       $("#cmpYou").textContent = App.toAr(run.wpm);
       $("#cmpFill").style.width = pctYou.toFixed(1) + "%";
-      $("#cmpTick").style.insetInlineStart = pctAvg.toFixed(1) + "%";
-      var ratio = run.wpm / AVG;
-      var r1 = ratio >= 10 ? Math.round(ratio) : Math.round(ratio * 10) / 10;
+      $("#cmpTick").style.insetInlineStart = (AVG / MAX * 100).toFixed(1) + "%";
+      var cmpBarEl = $("#cmpBar");
+      if (cmpBarEl) cmpBarEl.className = "cmp-bar" + (run.wpm > MAX ? " over" : "");
       var line;
-      if (run.wpm >= AVG) {
-        line = "إنت أسرع من المتوسط " + App.toAr(r1) + " مرة";
+      if (run.wpm > MAX) {
+        line = "عدّيت آخر الشريط — أسرع من المتوسط بكتير";
+      } else if (run.wpm >= 75) {
+        line = "أسرع من المتوسط بكتير";
+      } else if (run.wpm >= AVG) {
+        line = "فوق المتوسط";
       } else {
         line = "فاضل " + App.toAr(AVG - run.wpm) + " كلمة/دقيقة وتوصل للمتوسط";
       }
