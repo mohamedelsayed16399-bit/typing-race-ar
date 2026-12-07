@@ -12,7 +12,7 @@
      (خطأ قياس مش نتيجة)، فبنرجّع وقت البداية لورا عشان الجولة تبقى واقعية */
   function fast(secs) {
     var r = App.__race();
-    if (r) r.startAt = performance.now() - (secs || 12) * 1000;
+    if (r) r.startAt = performance.now() - (secs || 30) * 1000;
   }
 
   function dumpDebug() {
