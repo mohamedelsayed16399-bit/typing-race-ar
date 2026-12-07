@@ -216,6 +216,7 @@ html[data-theme="light"] .ds-day.on{color:#92400e}
 .badge svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--accent2)}
 .badge.on svg{color:var(--gold,#f59e0b)}
 .badge small{font-size:.55rem;color:var(--muted);font-weight:700;text-align:center;line-height:1.1}
+.badge .b-prog{font-size:.5rem;font-weight:800;color:var(--cyan);letter-spacing:.2px;margin-top:1px}
 .chart-card canvas{width:100%;height:auto;display:block}
 .btn-row{display:flex;gap:8px;flex-wrap:wrap}
 
