@@ -389,12 +389,16 @@
     c.fillText("mohamedelsayed16399-bit.github.io/typing-race-ar", W / 2, 682);
 
     // الإحصاءات (صغيرة تحت)
+    /* الجولة القصيرة: الوقت أصلاً في العنوان، فمش بنكرره في صندوق */
     var stats = [
       { v: run.acc + "٪", l: "الدقة" },
       { v: App.fmtTime(run.ms), l: "الوقت" },
       { v: ar(run.chars), l: "حرفًا" }
     ];
-    var boxW = 290, gap = 28, startX = (W - (boxW * 3 + gap * 2)) / 2;
+    if (shortRun) stats.splice(1, 1);
+    var cnt = stats.length;
+    var boxW = cnt === 3 ? 290 : 360, gap = 28;
+    var startX = (W - (boxW * cnt + gap * (cnt - 1))) / 2;
     stats.forEach(function (s, i) {
       var x = startX + i * (boxW + gap);
       c.fillStyle = "rgba(255,255,255,.06)";
