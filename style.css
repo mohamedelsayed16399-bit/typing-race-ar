@@ -827,3 +827,12 @@ html[data-theme="light"] .continue-card.cc-hero{background:linear-gradient(120de
 .kb-top[aria-pressed="true"]{color:var(--cyan);border-color:rgba(34,211,238,.45);background:rgba(34,211,238,.12)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (max-width:600px){ .kb-top{display:flex} }
+
+/* ===== تقدّمك في كل مستوى ===== */
+.lvl-prog{display:flex;flex-direction:column;gap:10px}
+.lp-row{display:flex;align-items:center;gap:10px}
+.lp-name{font-size:.78rem;font-weight:800;color:var(--muted);min-width:46px}
+.lp-bar{flex:1;height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.lp-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--cyan-2))}
+.lp-num{font-size:.72rem;font-weight:800;color:var(--txt);font-variant-numeric:tabular-nums;min-width:56px;text-align:left}
+html[data-theme='light'] .lp-bar{background:rgba(15,23,42,.1)}
