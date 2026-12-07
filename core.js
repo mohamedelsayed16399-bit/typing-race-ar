@@ -360,7 +360,8 @@
 
     // السطر الكبير: الاسم + الرقم في نفس السطر
     c.textAlign = "center";
-    var line = name + " وصل " + run.wpm;
+    var shortRun = !!run.short;
+    var line = shortRun ? (name + " خلّص في " + App.fmtTime(run.ms)) : (name + " وصل " + run.wpm);
     var fs = 132;
     c.font = "900 " + fs + "px Cairo, Tahoma, sans-serif";
     while (c.measureText(line).width > W - 170 && fs > 56) {
@@ -371,7 +372,7 @@
     c.fillText(line, W / 2, 470);
     c.fillStyle = "rgba(233,238,252,.6)";
     c.font = "800 34px Cairo, Tahoma, sans-serif";
-    c.fillText("كلمة في الدقيقة", W / 2, 540);
+    if (!shortRun) c.fillText("كلمة في الدقيقة", W / 2, 540);
 
     // سطر الطلب
     c.fillStyle = "#ffcf7a";
