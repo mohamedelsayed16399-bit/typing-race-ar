@@ -672,3 +672,42 @@ body.light .own-area{background:rgba(15,23,42,.04)}
   background:linear-gradient(90deg,var(--cyan),var(--green));transition:width .5s ease}
 body.light .lvl-bar{background:rgba(15,23,42,.1)}
 .race-timer.flash{color:#fff;text-shadow:0 0 10px var(--red)}
+
+/* ---------- وحدة السرعة فى الترحيب ---------- */
+.mini .u{display:block;font-style:normal;font-size:.58rem;font-weight:700;opacity:.7;margin-top:1px}
+
+/* ---------- الحالة الفارغة للإحصائيات ---------- */
+.stats-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:26px 18px}
+.se-ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;
+  background:rgba(34,211,238,.12);color:var(--cyan)}
+.se-ico svg{width:26px;height:26px}
+.se-title{font-weight:900;font-size:1rem}
+.se-sub{font-size:.8rem;color:var(--muted);line-height:1.7;max-width:34ch}
+.stats-empty .btn{margin-top:4px;min-height:44px}
+
+/* ---------- مكتبة النصوص ---------- */
+.lib-open{width:100%;margin-bottom:14px;min-height:44px}
+.sheet{position:fixed;inset:0;z-index:85;background:rgba(4,8,16,.72);backdrop-filter:blur(6px);
+  display:flex;align-items:flex-end;justify-content:center;padding:0}
+.sheet-box{background:var(--bg-2);border:1px solid var(--line-2);border-radius:20px 20px 0 0;
+  width:100%;max-width:520px;max-height:86vh;display:flex;flex-direction:column;padding:14px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.sheet-title{font-weight:900;font-size:.95rem}
+.lib-chips{display:flex;gap:8px;margin-bottom:10px}
+.lib-chips .diff-chip{flex:1;min-height:44px}
+.lib-list{overflow:auto;display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
+.lib-item{display:flex;gap:6px;align-items:stretch}
+.lib-go{flex:1;min-width:0;text-align:right;display:flex;flex-direction:column;gap:3px;
+  border:1px solid var(--line);border-radius:12px;padding:10px;background:rgba(255,255,255,.03);
+  color:inherit;font-family:inherit;min-height:52px;cursor:pointer}
+.lib-txt{font-size:.8rem;font-weight:700;line-height:1.7;overflow:hidden}
+.lib-meta{font-size:.66rem;color:var(--muted)}
+.lib-item.done .lib-txt{opacity:.75}
+.lib-play{flex:0 0 auto;min-width:58px;min-height:52px;border-radius:12px;border:1px solid rgba(34,211,238,.45);
+  background:rgba(34,211,238,.14);color:var(--cyan);font-family:inherit;font-weight:800;font-size:.74rem;cursor:pointer}
+body.light .sheet-box{background:#fff}
+body.light .lib-go{background:rgba(15,23,42,.03)}
+
+/* أيقونة زر الوضع الليلى (وغيرها من أيقونات .ico) */
+.ico svg{width:18px;height:18px;display:block}
+#themeIcon svg{width:18px;height:18px}

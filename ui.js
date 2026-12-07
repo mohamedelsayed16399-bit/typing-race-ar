@@ -11,6 +11,9 @@
   var SVG_SOUND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9.8h3L11 6.4v11.2l-3.8-3.4h-3z"/><path d="M15 9.2a4 4 0 0 1 0 5.6"/><path d="M17.6 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>';
   var SVG_MUTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9.8h3L11 6.4v11.2l-3.8-3.4h-3z"/><path d="M15.4 9.6l4.4 4.8M19.8 9.6l-4.4 4.8"/></svg>';
 
+  var SVG_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 14.6A8.6 8.6 0 0 1 9.4 3.6a8.8 8.8 0 1 0 11 11z"/></svg>';
+  var SVG_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg>';
+
   var VIEWS = ["home", "lessons", "ghosts", "stats", "settings", "race", "result"];
   var current = "home";
 
@@ -41,7 +44,7 @@
     var name = (D.profile.name || "").trim();
     $("#greetTitle").textContent = name ? "أهلًا " + name : "أهلًا بك في سباق الكتابة";
     var lvl = App.level();
-    $("#greetSub").innerHTML = "المستوى " + App.toAr(lvl) + " — اكتب أسرع، أخطئ أقل، وتدرّب كل يوم.";
+    $("#greetSub").innerHTML = "المستوى " + App.toAr(lvl) + " — اكتب أسرع، بأخطاء أقل، وتدرّب كل يوم.";
     $("#homeBest").textContent = App.toAr(Math.round(D.stats.bestWpm));
     $("#homeAcc").textContent = App.toAr(Math.round(D.stats.bestAcc)) + "%";
     $("#homeRaces").textContent = App.toAr(D.stats.finished);
@@ -128,6 +131,8 @@
     var gCount = Object.keys(D.ghosts).length;
     $("#ghostDesc").textContent = gCount ? App.toAr(gCount) + " شبح جاهز للتسابق" : "تسابق مع أفضل نتائجك";
     $("#soundIcon").innerHTML = D.settings.sound ? SVG_SOUND : SVG_MUTE;
+    var tIco = $("#themeIcon");
+    if (tIco) tIco.innerHTML = D.settings.light ? SVG_SUN : SVG_MOON;
 
     // نصوصي المحفوظة
     var ml = $("#myTextsList");
@@ -269,6 +274,12 @@
   /* ---------- الإحصائيات ---------- */
   App.renderStats = function () {
     D = App.D;
+    var empty = !(D.stats.finished > 0 || (D.history || []).length);
+    var se = $("#statsEmpty"), sb = $("#statsBody");
+    if (se) se.hidden = !empty;
+    if (sb) sb.hidden = empty;
+    if (empty) return;
+    D = App.D;
     var s = D.stats;
     var avg = s.finished ? (D.history && D.history.length
       ? D.history.slice(-10).reduce(function (a, r) { return a + r.wpm; }, 0) / Math.min(10, D.history.length)
@@ -409,6 +420,27 @@
     $("#soundIcon").innerHTML = D.settings.sound ? SVG_SOUND : SVG_MUTE;
   };
 
+  App.renderLib = function (diff) {
+    var box = $("#libList");
+    if (!box) return;
+    App.libDiff = diff;
+    var pool = (window.CONTENT.quick || {})[diff] || [];
+    var seen = App.D.seen || {};
+    box.innerHTML = pool.length
+      ? pool.map(function (t, i) {
+          var words = String(t).split(/\s+/).filter(Boolean).length;
+          var done = !!seen[App.hash(t)];
+          return '<div class="lib-item' + (done ? " done" : "") + '">' +
+            '<button class="lib-go" data-lib="' + i + '" type="button">' +
+              '<span class="lib-txt">' + esc(String(t).slice(0, 72)) + (t.length > 72 ? "…" : "") + "</span>" +
+              '<span class="lib-meta">' + App.toAr(words) + " كلمة" + (done ? " · جربته قبل كده" : "") + "</span>" +
+            "</button>" +
+            '<button class="lib-play" data-libplay="' + i + '" type="button">ابدأ</button>' +
+          "</div>";
+        }).join("")
+      : '<div class="empty" style="padding:18px">لا نصوص في هذا المستوى.</div>';
+  };
+
   App.bindSettings = function () {
     $("#setName").addEventListener("input", function (e) {
       App.D.profile.name = e.target.value.slice(0, 24);
@@ -514,6 +546,44 @@
     var whb = $("#whBtn");
     if (whb) whb.addEventListener("click", function () { App.startWeakDrill(); });
 
+    var thBtn = $("#btnTheme");
+    if (thBtn) thBtn.addEventListener("click", function () {
+      App.D.settings.light = !App.D.settings.light;
+      App.save(); App.applySettings(); App.renderHome(); App.audio.click();
+    });
+    var seStart = $("#seStart");
+    if (seStart) seStart.addEventListener("click", function () { App.startQuick(App.D.settings.diff || "medium"); });
+    var libBtn = $("#btnLibrary");
+    if (libBtn) libBtn.addEventListener("click", function () {
+      $("#libSheet").hidden = false;
+      App.renderLib(App.libDiff || App.D.settings.diff || "medium");
+      App.$$("#libChips .diff-chip").forEach(function (x) {
+        x.classList.toggle("active", x.getAttribute("data-libdiff") === (App.libDiff || App.D.settings.diff || "medium"));
+      });
+      App.audio.click();
+    });
+    var libClose = $("#libClose");
+    if (libClose) libClose.addEventListener("click", function () { $("#libSheet").hidden = true; });
+    App.$$("#libChips .diff-chip").forEach(function (b) {
+      b.addEventListener("click", function () {
+        App.$$("#libChips .diff-chip").forEach(function (x) { x.classList.toggle("active", x === b); });
+        App.renderLib(b.getAttribute("data-libdiff"));
+      });
+    });
+    var libList = $("#libList");
+    if (libList) libList.addEventListener("click", function (e) {
+      var btn = (e.target.closest && (e.target.closest("[data-lib]") || e.target.closest("[data-libplay]"))) || null;
+      if (!btn) return;
+      var raw = btn.getAttribute("data-lib");
+      if (raw === null) raw = btn.getAttribute("data-libplay");
+      var i = parseInt(raw, 10);
+      var pool = (window.CONTENT.quick || {})[App.libDiff] || [];
+      var t = pool[i];
+      if (!t) return;
+      $("#libSheet").hidden = true;
+      var lbl = App.libDiff === "easy" ? "سهل" : App.libDiff === "hard" ? "متقدم" : "متوسط";
+      App.startRace({ mode: "quick", title: "من المكتبة — " + lbl, text: t, key: "quick:" + App.hash(t), difficulty: App.libDiff });
+    });
     var ob = $("#btnOwnText");
     if (ob) ob.addEventListener("click", function () {
       var ed = $("#ownEditor");

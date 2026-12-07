@@ -29,6 +29,9 @@
       var $ = App.$;
       ok("views exist", !!$("#view-home") && !!$("#view-race") && !!$("#view-result"));
       ok("home rendered", ($("#homeRaces").textContent || "").length > 0);
+      App.nav("stats");
+      ok("stats empty state", !$("#statsEmpty").hidden && $("#statsBody").hidden);
+      App.nav("home");
 
       App.startQuick("easy");
       var R = App.__race();
@@ -110,6 +113,29 @@
       $("#setLight").checked = false;
       $("#setLight").dispatchEvent(new Event("change"));
 
+      App.nav("home");
+      $("#btnLibrary").click();
+      ok("library opens", !$("#libSheet").hidden && App.$$("#libList .lib-item").length > 5,
+        App.$$("#libList .lib-item").length);
+      $("#libList .lib-play").click();
+      var rlib = App.__race();
+      ok("library starts race", !!rlib && rlib.mode === "quick" && $("#libSheet").hidden, rlib && rlib.mode);
+
+      $("#btnTheme").click();
+      ok("theme toggle", document.documentElement.getAttribute("data-theme") === "light");
+      $("#btnTheme").click();
+      ok("theme back to dark", document.documentElement.getAttribute("data-theme") !== "light");
+
+      document.getElementById("countdown").hidden = true;
+      App.__type(rlib.target.slice(0, 5));
+      $("#btnQuit").click();
+      ok("quit asks first", !$("#modal").hidden && !!App.__race() && !!App.__race().pausedAt);
+      var keepBtn = App.$$("#modalActions .btn")[0];
+      keepBtn.click();
+      ok("quit cancel resumes", $("#modal").hidden && !App.__race().pausedAt);
+      App.__type(App.__race().target);
+      ok("race still finishable", !!App.lastRun && App.lastRun.mode === "quick");
+
       ok("achievements", Object.keys(App.D.achievements).length >= 1, Object.keys(App.D.achievements).length);
 
       // نص المستخدم
@@ -190,15 +216,25 @@
       var rt2 = App.__race();
       document.getElementById("countdown").hidden = true;
       App.__type(rt2.target);
-      setInterval(function () {
-        var a = window.ACHIEVEMENTS[2];
-        App.toast("وسام جديد: " + a.title, a.icon);
-      }, 900);
+      var ta2 = window.ACHIEVEMENTS[2];
+      App.toast("وسام جديد: " + ta2.title, ta2.icon);
     } else if (what === "lvlx") {
       App.D.xp = parseInt(q.get("xp") || "0", 10);
       App.nav("home");
       document.title = "LVL " + document.getElementById("lvlNum").textContent + " | " +
         document.getElementById("lvlNext").textContent + " | bar=" + document.getElementById("lvlBar").style.width;
+    } else if (what === "statsempty") {
+      App.nav("stats");
+    } else if (what === "library") {
+      App.nav("home");
+      document.getElementById("btnLibrary").click();
+    } else if (what === "quitask") {
+      App.startQuick("easy");
+      var rq = App.__race();
+      document.getElementById("countdown").hidden = true;
+      App.__type(rq.target.slice(0, 8));
+      App.__race().startAt = performance.now() - 9000;
+      document.getElementById("btnQuit").click();
     } else if (what === "badges") {
       App.D.achievements = { first_race: 1, wpm20: 1, wpm30: 1, wpm40: 1 };
       App.nav("stats");

@@ -42,6 +42,9 @@
       <button class="chip streak-chip" id="streakChip" title="سلسلة التحدي اليومي">
         <span class="flame"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.6 2.2c.5 2.2-.4 3.5-1.6 4.7-1.4 1.4-3 2.8-3 5.6a4.9 4.9 0 0 0 2.3 4.2c-.3-1.9.3-3.4 1.5-4.8.2 1.6 1.2 2.3 2 3.1.7.7 1.1 1.4 1.1 2.4a4 4 0 0 0 1.6-3.3c0-1.7-.7-3.2-1.5-4.6-.9-1.6-1.9-3.2-2.4-5.6-.2-1-.4-1.7 0-1.7z"/></svg></span><span id="streakVal">0</span>
       </button>
+      <button class="icon-btn" id="btnTheme" title="الوضع الليلي" aria-label="الوضع الليلي">
+        <span id="themeIcon" class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 14.6A8.6 8.6 0 0 1 9.4 3.6a8.8 8.8 0 1 0 11 11z"/></svg></span>
+      </button>
       <button class="icon-btn" id="btnSound" title="الصوت" aria-label="الصوت">
         <span id="soundIcon" class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9.8h3L11 6.4v11.2l-3.8-3.4h-3z"/><path d="M15 9.2a4 4 0 0 1 0 5.6"/><path d="M17.6 6.6a7.6 7.6 0 0 1 0 10.8"/></svg></span>
       </button>
@@ -58,7 +61,7 @@
           <p id="greetSub">اختبر سرعتك في الطباعة العربية، وتدرّب مع أشباحك حتى تصبح أسرع.</p>
         </div>
         <div class="hero-stats">
-          <div class="mini"><b id="homeBest">0</b><span>أفضل سرعة</span></div>
+          <div class="mini"><b id="homeBest">0</b><span>أفضل سرعة<i class="u">كلمة/د</i></span></div>
           <div class="mini"><b id="homeAcc">0٪</b><span>دقة</span></div>
           <div class="mini"><b id="homeRaces">0</b><span>سباق</span></div>
         </div>
@@ -108,6 +111,8 @@
         <button class="diff-chip active" data-diff="medium">متوسط</button>
         <button class="diff-chip" data-diff="hard">متقدم</button>
       </div>
+
+      <button class="btn btn-ghost btn-sm lib-open" id="btnLibrary" type="button">تصفح النصوص</button>
 
       <div class="card own-card">
         <div class="own-head">
@@ -196,6 +201,13 @@
         <h2>إحصائياتي</h2>
         <p>كل الأرقام محفوظة على جهازك فقط.</p>
       </div>
+      <div class="card stats-empty" id="statsEmpty" hidden>
+        <div class="se-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></div>
+        <p class="se-title">لسه ما بدأتش</p>
+        <p class="se-sub">ابدأ أول سباق، وهتلاقي هنا سرعتك ودقتك وأوسمتك وتطور مستواك.</p>
+        <button class="btn btn-primary btn-sm" id="seStart" type="button">ابدأ أول سباق</button>
+      </div>
+      <div id="statsBody">
       <div class="stats-grid" id="statsGrid"></div>
       <div class="card">
         <h3 class="card-h">أفضل نتيجة في كل وضع</h3>
@@ -222,6 +234,7 @@
       <div class="card chart-card">
         <h3 class="card-h">تطور السرعة</h3>
         <canvas id="progressChart" height="180"></canvas>
+      </div>
       </div>
     </section>
 
@@ -361,6 +374,21 @@
     </section>
 
   </main>
+
+  <div class="sheet" id="libSheet" hidden>
+    <div class="sheet-box">
+      <div class="sheet-head">
+        <span class="sheet-title">مكتبة النصوص</span>
+        <button class="icon-btn" id="libClose" type="button" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="lib-chips" id="libChips">
+        <button class="diff-chip" data-libdiff="easy" type="button">سهل</button>
+        <button class="diff-chip active" data-libdiff="medium" type="button">متوسط</button>
+        <button class="diff-chip" data-libdiff="hard" type="button">متقدم</button>
+      </div>
+      <div class="lib-list" id="libList"></div>
+    </div>
+  </div>
 
   <nav class="tabbar" id="tabbar">
     <button class="tab active" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 10.6 12 3.4l8.2 7.2"/><path d="M6.4 9.6V20h11.2V9.6"/><path d="M10 20v-4.6h4V20"/></svg><span>الرئيسية</span></button>

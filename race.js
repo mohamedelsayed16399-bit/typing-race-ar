@@ -832,9 +832,24 @@
       }).catch(function () { App.toast("تعذّر النسخ", "⚠️"); });
     });
 
-    $("#btnQuit").addEventListener("click", function () {
+    function quitRace() {
       R = null; cancelAnimationFrame(raf); clearCd();
+      document.body.classList.remove("race-paused");
       App.nav("home");
+    }
+    $("#btnQuit").addEventListener("click", function () {
+      var started = !!(R && R.startAt && !R.done && R.pos > 0);
+      if (!started) { quitRace(); return; }
+      if (!R.pausedAt) R.pausedAt = performance.now();
+      document.body.classList.add("race-paused");
+      App.modal("تخرج من السباق؟", "سباقك لسه شغال، ولو خرجت هتخسر النتيجة الحالية. السباق متوقف مؤقتًا لحد ما تقرر.", [
+        { label: "أكمل السباق", primary: true, onClick: function () {
+            if (R && R.pausedAt) { R.startAt += performance.now() - R.pausedAt; R.pausedAt = 0; }
+            document.body.classList.remove("race-paused");
+            focusInput();
+          } },
+        { label: "اخرج وخسر السباق", onClick: quitRace }
+      ]);
     });
   };
 
