@@ -657,6 +657,7 @@ html[data-theme="light"] .track.fast::after{opacity:.3;
   border:1px solid rgba(251,113,133,.35);border-radius:8px;padding:1px 7px}
 /* قائمة الكلمات اللي غلط فيها: الصح ← اللي كتبه */
 .res-errors.re-list{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px}
+.res-weak{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .re-head{display:flex;align-items:center;gap:6px;font-size:.74rem;font-weight:900;color:var(--muted)}
 .re-cnt{font-size:.66rem;font-weight:900;color:#f8a4ae;background:rgba(251,113,133,.14);
   border:1px solid rgba(251,113,133,.35);border-radius:7px;padding:0 6px;min-width:20px;text-align:center}
