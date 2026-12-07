@@ -731,3 +731,12 @@ body.light .lib-go{background:rgba(15,23,42,.03)}
 .re-lbl-w{margin-top:2px}
 .re-chip-w{border-color:rgba(34,211,238,.35);color:var(--cyan);background:rgba(34,211,238,.1);font-weight:800}
 html[data-theme="light"] .re-chip-w{color:#0e7490;background:rgba(8,145,178,.1);border-color:rgba(8,145,178,.35)}
+
+/* كارت «ابدأ من هنا» للاعب الجديد — أول حاجة فوق */
+.continue-card.cc-hero{border-color:rgba(34,211,238,.5);background:linear-gradient(120deg, rgba(34,211,238,.16), rgba(255,255,255,.03));box-shadow:0 10px 30px rgba(34,211,238,.12)}
+.continue-card.cc-hero .cc-label{color:var(--cyan);font-weight:900}
+.continue-card.cc-hero .cc-title{font-size:1.02rem}
+html[data-theme="light"] .continue-card.cc-hero{background:linear-gradient(120deg, rgba(8,145,178,.14), rgba(255,255,255,.6));border-color:rgba(8,145,178,.45)}
+
+/* شاشة النتيجة تاخد الشاشة بدل الفراغ */
+.view-result.active{display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:calc(100dvh - 150px);padding-bottom:18px}

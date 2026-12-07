@@ -56,7 +56,15 @@
       if (lb) lb.style.width = Math.round(lp.pct) + "%";
     }
     $("#streakVal").textContent = App.toAr(D.daily.streak);
-    $("#dsStreak").textContent = App.toAr(D.daily.streak);
+    // السلسلة تختفي لو صفر — متعرضش صفر على لاعب جديد
+    var sc = $("#streakChip");
+    if (sc) sc.hidden = !(D.daily.streak > 0);
+    var dsTitle = document.querySelector(".ds-title");
+    if (dsTitle) {
+      dsTitle.innerHTML = D.daily.streak > 0
+        ? 'سلسلة <b id="dsStreak">' + App.toAr(D.daily.streak) + "</b> يوم"
+        : "تحدي اليوم";
+    }
 
     var doneToday = D.daily.last === App.todayKey();
     $("#dailyDesc").textContent = doneToday ? "أكملت تحدي اليوم ✓ — عد غدًا" : "نص واحد لكل الناس اليوم";
@@ -112,7 +120,12 @@
     if (next) {
       cc.hidden = false;
       var unit = App.unitOf(next.id);
+      var isNew = !(D.stats && D.stats.finished > 0);
+      var lbl = $("#ccLabel");
+      if (lbl) lbl.textContent = isNew ? "ابدأ من هنا" : "تابع من حيث توقفت";
+      cc.classList.toggle("cc-hero", isNew);
       $("#ccTitle").textContent = (unit ? unit.title.split(":")[0] + " — " : "") + next.title;
+      $("#ccBtn").textContent = isNew ? "ابدأ الدرس الأول" : "ابدأ الدرس";
       $("#ccBtn").onclick = function () { App.startLesson(next.id); };
       $("#lessonDesc").textContent = "الدرس التالي: " + next.title;
     } else {
