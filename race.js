@@ -736,6 +736,29 @@
       }
     }
     run.newRecord = run.wpm > prevBest;
+
+    /* الكلمات اللي بتتكرر في الغلط: عدد الأخطاء، وسلسلة الكتابة الصح.
+       الكلمة تخرج لما تتكتب صح ٣ مرات ورا بعض */
+    D.weak = D.weak || {};
+    var wrongSet = {};
+    (R.wordErrors || []).forEach(function (o) { wrongSet[stripMarks(o.exp)] = 1; });
+    var seenW = {};
+    (R.words || []).forEach(function (w) {
+      var raw = stripMarks(w.text);
+      var key = raw.replace(/[^\u0621-\u064Aa-zA-Z\u0660-\u0669]/g, "");
+      if (key.length < 2 || seenW[key]) return;
+      seenW[key] = 1;
+      if (wrongSet[raw]) {
+        var rec = D.weak[key] || { e: 0, s: 0 };
+        rec.e = (rec.e || 0) + 1;
+        rec.s = 0;
+        D.weak[key] = rec;
+      } else if (D.weak[key]) {
+        D.weak[key].s = (D.weak[key].s || 0) + 1;
+        if (D.weak[key].s >= 3) delete D.weak[key];
+      }
+    });
+
     App.save();
     if (App.markGoal) {
       App.markGoal("race");
@@ -829,6 +852,26 @@
       }
     }
 
+    var wkEl = $("#resWeak");
+    if (wkEl) {
+      var wkList = Object.keys(D.weak || {}).map(function (k) {
+        return { w: k, e: (D.weak[k] || {}).e || 0 };
+      }).filter(function (o) { return o.e > 0; })
+        .sort(function (a, b) { return b.e - a.e; });
+      wkEl.hidden = false;
+      if (wkList.length) {
+        wkEl.innerHTML = '<div class="re-head">اللي بتغلط فيه دايمًا <span class="re-cnt">' + App.toAr(wkList.length) + "</span></div>" +
+          '<div class="re-rows">' + wkList.slice(0, 5).map(function (o) {
+            return '<div class="re-row"><span class="re-exp">' + o.w + "</span>" +
+              '<span class="re-arrow">×</span>' +
+              '<span class="re-typed">' + App.toAr(o.e) + "</span></div>";
+          }).join("") + "</div>" +
+          '<button class="btn btn-primary btn-sm re-drill" id="btnRepeatDrill" type="button">تدرّب على اللي بتغلط فيه دايمًا</button>';
+      } else {
+        wkEl.innerHTML = '<div class="re-clean">مفيش كلمات متكررة — تمام</div>';
+      }
+    }
+
     var gEl = $("#resGhost");
     if (run.mode === "ghost" || (R && R.ghost)) {
       var gh = R && R.ghost;
@@ -856,6 +899,11 @@
       if (mBtn) App.startMistakeDrill(((R && R.wordErrors) || []).map(function (o) { return o.exp; }));
       var bwBtn = e.target.closest ? e.target.closest("#btnRunWordDrill") : null;
       if (bwBtn) App.startRunWordDrill(Object.keys((R && R.badWords) || {}));
+    });
+    var wkBox = $("#resWeak");
+    if (wkBox) wkBox.addEventListener("click", function (e) {
+      var wb = e.target.closest ? e.target.closest("#btnRepeatDrill") : null;
+      if (wb) App.startRepeatDrill();
     });
     $("#btnAgain").addEventListener("click", function () {
       if (!App.lastRun) return App.nav("home");
@@ -1042,6 +1090,23 @@
       title: "تدريب على اللي غلطت فيه",
       text: words.concat(words).join(" "),
       key: "mistakes:" + words.join("|")
+    });
+  };
+
+  /* سباق قصير على أعلى ٥ كلمات بعدد أخطائها في كل الجلسات */
+  App.startRepeatDrill = function () {
+    var D = App.D;
+    var list = Object.keys(D.weak || {}).map(function (k) {
+      return { w: k, e: (D.weak[k] || {}).e || 0 };
+    }).filter(function (o) { return o.e > 0; })
+      .sort(function (a, b) { return b.e - a.e; })
+      .slice(0, 5).map(function (o) { return o.w; });
+    if (!list.length) return;
+    App.startRace({
+      mode: "drill",
+      title: "تدريب على اللي بتغلط فيه دايمًا",
+      text: list.concat(list).join(" "),
+      key: "repeat:" + list.join("|")
     });
   };
 
