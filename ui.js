@@ -66,6 +66,16 @@
         : "تحدي اليوم";
     }
 
+    // لاعب جديد: صفر سباقات — بلاش أصفار وبلاش مداخل متساوية
+    var isNew = (D.stats.finished || 0) === 0;
+    var nb = $("#newbieBlock"), hs = $("#heroStats"), hl = $("#heroLvl"), tq = $("#tileQuick");
+    if (nb) nb.hidden = !isNew;
+    var nbB = $("#nbStart");
+    if (nbB) nbB.onclick = function () { App.startQuick(D.settings.diff || "medium"); };
+    if (hs) hs.hidden = isNew;
+    if (hl) hl.hidden = isNew;
+    if (tq) tq.hidden = isNew;
+
     var doneToday = D.daily.last === App.todayKey();
     $("#dailyDesc").textContent = doneToday ? "أكملت تحدي اليوم ✓ — عد غدًا" : "نص واحد لكل الناس اليوم";
     $("#dsSub").textContent = doneToday
@@ -123,7 +133,7 @@
       var isNew = !(D.stats && D.stats.finished > 0);
       var lbl = $("#ccLabel");
       if (lbl) lbl.textContent = isNew ? "ابدأ من هنا" : "تابع من حيث توقفت";
-      cc.classList.toggle("cc-hero", isNew);
+      cc.classList.toggle("cc-hero", false);
       $("#ccTitle").textContent = (unit ? unit.title.split(":")[0] + " — " : "") + next.title;
       $("#ccBtn").textContent = isNew ? "ابدأ الدرس الأول" : "ابدأ الدرس";
       $("#ccBtn").onclick = function () { App.startLesson(next.id); };
