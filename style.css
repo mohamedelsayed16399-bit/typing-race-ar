@@ -836,5 +836,6 @@ html[data-theme="light"] .continue-card.cc-hero{background:linear-gradient(120de
 .lp-name{font-size:.78rem;font-weight:800;color:var(--muted);min-width:46px}
 .lp-bar{flex:1;height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
 .lp-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--cyan-2))}
-.lp-num{font-size:.72rem;font-weight:800;color:var(--txt);font-variant-numeric:tabular-nums;min-width:56px;text-align:left}
+.lp-num{font-size:.7rem;font-weight:800;color:var(--txt);font-variant-numeric:tabular-nums;min-width:92px;text-align:left}
+@media (max-width:360px){.lp-num{font-size:.62rem;min-width:84px}}
 html[data-theme='light'] .lp-bar{background:rgba(15,23,42,.1)}
