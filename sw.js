@@ -1,7 +1,7 @@
 /* سباق الكتابة — عامل الخدمة (عمل بلا إنترنت) */
-var CACHE = "sabaaq-v2.4.29";
+var CACHE = "sabaaq-v2.4.30";
 const PREFIX = 'sabaaq-';
-const LEGACY = ['sabaaq-v2.4.28', 'sabaaq-v2.4.27', 'sabaaq-v2.4.26', 'sabaaq-v2.4.25', 'sabaaq-v2.4.24', 'sabaaq-v2.4.23', 'sabaaq-v2.4.22', 'sabaaq-v2.4.21', 'sabaaq-v2.4.20', 'sabaaq-v2.4.19', 'sabaaq-v2.4.18', 'sabaaq-v2.4.17', 'sabaaq-v2.4.16', 'sabaaq-v2.4.15', 'sabaaq-v2.4.14', 'sabaaq-v2.4.13', 'sabaaq-v2.4.12', 'sabaaq-v2.4.11', 'sabaaq-v2.4.10', 'sabaaq-v2.4.9', 'sabaaq-v2.4.8', 'sabaaq-v2.4.7', 'sabaaq-v2.4.6', 'sabaaq-v2.4.5', 'sabaaq-v2.4.4', 'sabaaq-v2.4.3', 'sabaaq-v2.4.2', 'sabaaq-v2.4.1', 'typing-race-ar-v3'];
+const LEGACY = ['sabaaq-v2.4.29', 'sabaaq-v2.4.28', 'sabaaq-v2.4.27', 'sabaaq-v2.4.26', 'sabaaq-v2.4.25', 'sabaaq-v2.4.24', 'sabaaq-v2.4.23', 'sabaaq-v2.4.22', 'sabaaq-v2.4.21', 'sabaaq-v2.4.20', 'sabaaq-v2.4.19', 'sabaaq-v2.4.18', 'sabaaq-v2.4.17', 'sabaaq-v2.4.16', 'sabaaq-v2.4.15', 'sabaaq-v2.4.14', 'sabaaq-v2.4.13', 'sabaaq-v2.4.12', 'sabaaq-v2.4.11', 'sabaaq-v2.4.10', 'sabaaq-v2.4.9', 'sabaaq-v2.4.8', 'sabaaq-v2.4.7', 'sabaaq-v2.4.6', 'sabaaq-v2.4.5', 'sabaaq-v2.4.4', 'sabaaq-v2.4.3', 'sabaaq-v2.4.2', 'sabaaq-v2.4.1', 'typing-race-ar-v3'];
 function isOwnCache(k) { return (k.startsWith(PREFIX) || LEGACY.indexOf(k) !== -1) && k !== CACHE; }
 var ASSETS = [
   "./",
@@ -68,6 +68,20 @@ self.addEventListener("fetch", function (e) {
         }
         return res;
       });
+    })
+  );
+});
+
+/* التذكير اليومي: دوسة على الإشعار تفتح التطبيق */
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var target = (e.notification.data && e.notification.data.url) || './index.html';
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        if ('focus' in list[i]) return list[i].focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(target);
     })
   );
 });
