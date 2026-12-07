@@ -53,7 +53,6 @@ b{font-weight:800}
   min-height:var(--vvh,100dvh);
   margin:0 auto;
   padding:0 14px calc(78px + env(safe-area-inset-bottom));
-  min-height:100dvh;
   display:flex;
   flex-direction:column;
 }
@@ -251,6 +250,11 @@ html[data-theme="light"] .btn-danger{color:#be123c}
 
 /* ===== السباق ===== */
 .view-race{padding-bottom:10px}
+.view-race.active{display:flex;flex-direction:column}
+@media (min-height:720px){
+  .view-race.active{min-height:calc(var(--vvh,100dvh) - 168px)}
+  .view-race .type-wrap{margin-top:auto;margin-bottom:auto}
+}
 .race-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px}
 .race-mode{font-size:.78rem;font-weight:800;color:var(--cyan);background:rgba(34,211,238,.1);
   border:1px solid rgba(34,211,238,.25);padding:6px 12px;border-radius:999px;
@@ -348,6 +352,29 @@ body.kb-open .race-hint{display:none}
 body.kb-open .kb{display:none}
 body.kb-open .kb-toggle{margin-top:6px;padding:7px}
 body.kb-open .app{padding-bottom:8px}
+
+/* شاشات قصيرة (آيفون SE وأمثاله): السباق كله يبان من غير قصّ */
+@media (max-height:700px) and (min-width:1px){
+  .view-race .track{display:none}
+  .view-race .race-top{margin:2px 0 6px}
+  .view-race .race-stats{margin-bottom:8px;gap:6px}
+  .view-race .rs{padding:7px 4px}
+  .view-race .rs b{font-size:1rem}
+  .view-race .type-wrap{padding:10px 14px;min-height:110px}
+  .view-race .type-text{line-height:1.72;max-height:none}
+  .view-race .kb-toggle{margin-top:6px;padding:7px}
+  .view-race .race-hint{margin-top:6px;font-size:.66rem}
+  /* شاشة النتيجة على الشاشات القصيرة: الكارت والأزرار يبانوا كلهم فوق شريط التنقّل */
+  .view-result.active{justify-content:flex-start;gap:8px;min-height:0;padding-bottom:8px}
+  .view-result .result-card{padding:14px 16px;margin-bottom:10px}
+  .view-result .res-big{margin:8px 0 2px}
+  .view-result .res-wpm b{font-size:2.7rem}
+  .view-result .res-stars{font-size:1.2rem;margin:4px 0}
+  .view-result .res-name{margin-top:6px;font-size:.72rem}
+  .view-result .res-compare{margin-top:4px;font-size:.68rem}
+  .result-actions{gap:6px}
+  .result-actions .btn{padding:10px 14px}
+}
 
 
 
@@ -739,4 +766,4 @@ html[data-theme="light"] .re-chip-w{color:#0e7490;background:rgba(8,145,178,.1);
 html[data-theme="light"] .continue-card.cc-hero{background:linear-gradient(120deg, rgba(8,145,178,.14), rgba(255,255,255,.6));border-color:rgba(8,145,178,.45)}
 
 /* شاشة النتيجة تاخد الشاشة بدل الفراغ */
-.view-result.active{display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:calc(100dvh - 150px);padding-bottom:18px}
+.view-result.active{display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:calc(var(--vvh,100dvh) - 150px);padding-bottom:18px}
