@@ -390,13 +390,18 @@
   <div class="sheet" id="libSheet" hidden>
     <div class="sheet-box">
       <div class="sheet-head">
-        <span class="sheet-title">مكتبة النصوص</span>
+        <span class="sheet-title">مكتبة النصوص <span class="lib-count" id="libCount"></span></span>
         <button class="icon-btn" id="libClose" type="button" aria-label="إغلاق">✕</button>
       </div>
       <div class="lib-chips" id="libChips">
-        <button class="diff-chip" data-libdiff="easy" type="button">سهل</button>
-        <button class="diff-chip active" data-libdiff="medium" type="button">متوسط</button>
-        <button class="diff-chip" data-libdiff="hard" type="button">متقدم</button>
+        <button class="diff-chip" data-libdiff="easy" data-label="سهل" type="button">سهل</button>
+        <button class="diff-chip active" data-libdiff="medium" data-label="متوسط" type="button">متوسط</button>
+        <button class="diff-chip" data-libdiff="hard" data-label="متقدم" type="button">متقدم</button>
+      </div>
+      <div class="lib-search">
+        <input id="libSearch" type="search" inputmode="search" autocomplete="off"
+               placeholder="ابحث في النصوص" aria-label="ابحث في النصوص" />
+        <button class="lib-sort" id="libSort" type="button" aria-label="ترتيب حسب طول النص">الأقصر</button>
       </div>
       <div class="lib-list" id="libList"></div>
     </div>
