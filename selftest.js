@@ -8,6 +8,13 @@
   var results = [];
   function ok(name, cond, info) { results.push({ name: name, pass: !!cond, info: info || "" }); }
 
+  /* الجولات الآلية بتكتب النص كله في لحظة، واللعبة بترفض السرعات المستحيلة
+     (خطأ قياس مش نتيجة)، فبنرجّع وقت البداية لورا عشان الجولة تبقى واقعية */
+  function fast(secs) {
+    var r = App.__race();
+    if (r) r.startAt = performance.now() - (secs || 12) * 1000;
+  }
+
   function dumpDebug() {
     setTimeout(function () {
       var ids = ["countdown", "modal", "typeText", "typeWrap", "view-race", "view-home", "view-lessons", "view-stats", "app", "main"];
@@ -49,6 +56,7 @@
       App.__type(part);
       ok("error counted", errsAfter > 0, errsAfter);
 
+      fast();
       App.__type(R.target);
       ok("result shown", $("#view-result").classList.contains("active"));
       var run1 = App.lastRun;
@@ -61,6 +69,7 @@
       App.startLesson("u1l1");
       var r2 = App.__race();
       ok("lesson loaded", !!r2 && r2.mode === "lesson", r2 && r2.mode);
+      fast();
       App.__type(r2.target);
       ok("lesson stars", !!(App.D.lessons["u1l1"] && App.D.lessons["u1l1"].stars > 0),
         App.D.lessons["u1l1"] && App.D.lessons["u1l1"].stars);
@@ -69,6 +78,7 @@
       App.startDaily();
       var r3 = App.__race();
       ok("daily loaded", !!r3 && r3.mode === "daily");
+      fast();
       App.__type(r3.target);
       ok("daily streak", App.D.daily.streak === 1, App.D.daily.streak);
       ok("daily last date", App.D.daily.last === App.todayKey(), App.D.daily.last);
@@ -78,6 +88,7 @@
         App.startGhostRace(keys[0]);
         var r4 = App.__race();
         ok("ghost race loaded", !!r4 && r4.mode === "ghost" && !!r4.ghost);
+        fast();
         App.__type(r4.target);
         ok("ghost race finished", !!App.lastRun);
       } else {
@@ -133,6 +144,7 @@
       var keepBtn = App.$$("#modalActions .btn")[0];
       keepBtn.click();
       ok("quit cancel resumes", $("#modal").hidden && !App.__race().pausedAt);
+      fast();
       App.__type(App.__race().target);
       ok("race still finishable", !!App.lastRun && App.lastRun.mode === "quick");
 
@@ -144,6 +156,7 @@
       var rc = App.__race();
       ok("custom race started", !!rc && rc.mode === "custom", rc && rc.mode);
       ok("custom saved", (App.D.myTexts || []).length === 1, (App.D.myTexts || []).length);
+      fast();
       App.__type(rc.target);
       ok("custom finished", !!App.lastRun && App.lastRun.mode === "custom", App.lastRun && App.lastRun.mode);
       App.nav("home");
@@ -151,6 +164,7 @@
       App.startCustom("قال المسؤول إن بناء المدرسة سيبدأ قريبًا، وإن المسألة تحتاج وقتًا.");
       var rm2 = App.__race();
       ok("marks stripped", rm2.chars.length === rm2.target.length, rm2.chars.length + "/" + rm2.target.length);
+      fast();
       App.__type(rm2.target);
       ok("marked text finishable", !!App.lastRun && App.lastRun.acc === 100, App.lastRun && App.lastRun.acc);
       App.nav("stats");
@@ -183,6 +197,7 @@
       var r = App.__race();
       document.getElementById("countdown").hidden = true;
       App.__race().startAt = performance.now() - 52000;
+      fast();
       App.__type(r.target);
       if (q.get("share") === "1") document.getElementById("btnShare").click();
     } else if (what === "time") {
@@ -208,6 +223,7 @@
       App.startQuick("easy");
       var rg = App.__race();
       document.getElementById("countdown").hidden = true;
+      fast();
       App.__type(rg.target);
       setTimeout(function () { App.nav("home"); window.scrollTo(0, 0); }, 300);
     } else if (what === "toast") {
@@ -215,6 +231,7 @@
       App.startQuick("easy");
       var rt2 = App.__race();
       document.getElementById("countdown").hidden = true;
+      fast();
       App.__type(rt2.target);
       var ta2 = window.ACHIEVEMENTS[2];
       App.toast("وسام جديد: " + ta2.title, ta2.icon);
@@ -293,6 +310,7 @@
       App.startQuick("easy");
       var rr2 = App.__race();
       document.getElementById("countdown").hidden = true;
+      fast();
       App.__type(rr2.target);
     } else if (what === "errs") {
       App.startQuick("easy");
@@ -302,6 +320,7 @@
       function badAt(t) { for (var bi = 0; bi < pool.length; bi++) if (pool[bi] !== t) return pool[bi]; return pool[0]; }
       var bad = re.target.slice(0, 6) + badAt(re.target[6]) + re.target.slice(7, 14) + badAt(re.target[14]) + re.target.slice(15);
       App.__type(bad);
+      fast();
       App.__type(re.target);
       
     } else if (what === "lesson") {
@@ -311,6 +330,7 @@
       App.__type(r2.target.slice(0, Math.round(r2.target.length * 0.55)));
     } else if (what === "ownhome") {
       App.startCustom("الكتابة مهارة تُبنى بالتكرار، وكل يوم تكتب فيه سطرًا واحدًا تصبح أقرب إلى السرعة التي تريدها.");
+      fast();
       App.__type(App.__race().target);
       App.startCustom("هذا نص تجريبي أكتبه بنفسي لأرى كيف تعمل ميزة النص الخاص في التطبيق.");
       App.nav("home");
