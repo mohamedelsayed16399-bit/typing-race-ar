@@ -307,6 +307,7 @@
     if (!cv) return null;
     var W = cv.width, H = cv.height, c = cv.getContext("2d");
     var name = (D.profile.name || "لاعب").trim();
+    var ar = function (v) { return App.toAr ? App.toAr(v) : String(v); };
 
     // خلفية
     var g = c.createLinearGradient(0, 0, W, H);
@@ -315,89 +316,117 @@
     g.addColorStop(1, "#071019");
     c.fillStyle = g; c.fillRect(0, 0, W, H);
 
-    var rg = c.createRadialGradient(W * 0.86, 60, 40, W * 0.86, 60, 760);
-    rg.addColorStop(0, "rgba(34,211,238,.42)");
+    var rg = c.createRadialGradient(W * 0.86, 40, 30, W * 0.86, 40, 620);
+    rg.addColorStop(0, "rgba(34,211,238,.40)");
     rg.addColorStop(1, "rgba(34,211,238,0)");
     c.fillStyle = rg; c.fillRect(0, 0, W, H);
 
-    var ag = c.createRadialGradient(80, H - 40, 30, 80, H - 40, 620);
-    ag.addColorStop(0, "rgba(245,158,11,.32)");
+    var ag = c.createRadialGradient(70, H - 30, 20, 70, H - 30, 520);
+    ag.addColorStop(0, "rgba(245,158,11,.30)");
     ag.addColorStop(1, "rgba(245,158,11,0)");
     c.fillStyle = ag; c.fillRect(0, 0, W, H);
 
     // إطار
     c.strokeStyle = "rgba(34,211,238,.35)";
     c.lineWidth = 3;
-    roundRect(c, 34, 34, W - 68, H - 68, 46); c.stroke();
+    roundRect(c, 30, 30, W - 60, H - 60, 44); c.stroke();
 
     c.direction = "rtl";
     c.textAlign = "center";
 
     // الشعار
     c.fillStyle = "#22d3ee";
-    c.font = "900 62px Cairo, Tahoma, sans-serif";
-    c.fillText("سباق الكتابة", W / 2, 170);
-    c.fillStyle = "rgba(233,238,252,.62)";
-    c.font = "700 34px Cairo, Tahoma, sans-serif";
-    c.fillText("تحدّي سرعة الطباعة العربية", W / 2, 226);
+    c.font = "900 60px Cairo, Tahoma, sans-serif";
+    c.fillText("سباق الكتابة", W / 2, 120);
+    c.fillStyle = "rgba(233,238,252,.60)";
+    c.font = "700 30px Cairo, Tahoma, sans-serif";
+    c.fillText("تحدّي سرعة الطباعة العربية", W / 2, 168);
 
     // خط الفصل
     c.strokeStyle = "rgba(255,255,255,.14)";
     c.lineWidth = 2;
-    c.beginPath(); c.moveTo(160, 272); c.lineTo(W - 160, 272); c.stroke();
+    c.beginPath(); c.moveTo(150, 202); c.lineTo(W - 150, 202); c.stroke();
+
+    // شارة الرقم القياسي
+    if (run.newRecord) {
+      c.fillStyle = "rgba(245,158,11,.18)";
+      roundRect(c, W / 2 - 152, 212, 304, 52, 26); c.fill();
+      c.strokeStyle = "rgba(245,158,11,.55)"; c.lineWidth = 2;
+      roundRect(c, W / 2 - 152, 212, 304, 52, 26); c.stroke();
+      c.fillStyle = "#ffcf7a";
+      c.font = "800 30px Cairo, Tahoma, sans-serif";
+      c.fillText("رقم قياسي جديد", W / 2, 248);
+    }
 
     // الاسم
-    c.fillStyle = "#e9eefc";
-    c.font = "800 46px Cairo, Tahoma, sans-serif";
-    c.fillText(name, W / 2, 356);
+    c.fillStyle = "rgba(233,238,252,.85)";
+    c.font = "800 42px Cairo, Tahoma, sans-serif";
+    c.fillText(name, W / 2, 330);
 
     // الرقم الكبير
-    var big = String(run.wpm);
     c.fillStyle = "#7de7f7";
     c.font = "900 300px Cairo, Tahoma, sans-serif";
-    c.fillText(big, W / 2, 700);
+    c.fillText(String(run.wpm), W / 2, 648);
     c.fillStyle = "rgba(233,238,252,.75)";
-    c.font = "800 44px Cairo, Tahoma, sans-serif";
-    c.fillText("كلمة في الدقيقة", W / 2, 766);
+    c.font = "800 36px Cairo, Tahoma, sans-serif";
+    c.fillText("كلمة في الدقيقة", W / 2, 700);
 
     // الإحصاءات
     var stats = [
-      { v: run.acc + "%", l: "الدقة" },
+      { v: run.acc + "٪", l: "الدقة" },
       { v: App.fmtTime(run.ms), l: "الوقت" },
-      { v: String(run.chars), l: "حرفًا" }
+      { v: ar(run.chars), l: "حرفًا" }
     ];
-    var boxW = 270, gap = 26, startX = (W - (boxW * 3 + gap * 2)) / 2;
+    var boxW = 300, gap = 30, startX = (W - (boxW * 3 + gap * 2)) / 2;
     stats.forEach(function (s, i) {
       var x = startX + i * (boxW + gap);
       c.fillStyle = "rgba(255,255,255,.06)";
-      roundRect(c, x, 830, boxW, 180, 30); c.fill();
+      roundRect(c, x, 730, boxW, 148, 28); c.fill();
       c.strokeStyle = "rgba(255,255,255,.1)"; c.lineWidth = 2;
-      roundRect(c, x, 830, boxW, 180, 30); c.stroke();
+      roundRect(c, x, 730, boxW, 148, 28); c.stroke();
       c.fillStyle = "#e9eefc";
-      c.font = "900 62px Cairo, Tahoma, sans-serif";
-      c.fillText(s.v, x + boxW / 2, 920);
+      c.font = "900 54px Cairo, Tahoma, sans-serif";
+      c.fillText(s.v, x + boxW / 2, 796);
       c.fillStyle = "rgba(233,238,252,.55)";
-      c.font = "700 30px Cairo, Tahoma, sans-serif";
-      c.fillText(s.l, x + boxW / 2, 972);
+      c.font = "700 26px Cairo, Tahoma, sans-serif";
+      c.fillText(s.l, x + boxW / 2, 842);
     });
 
     // النوع والسلسلة
     c.fillStyle = "rgba(233,238,252,.72)";
-    c.font = "700 34px Cairo, Tahoma, sans-serif";
-    var line = run.title || "سباق سريع";
-    c.fillText(line, W / 2, 1080);
+    c.font = "700 30px Cairo, Tahoma, sans-serif";
+    c.fillText(run.title || "سباق سريع", W / 2, 922);
     if (D.daily.streak > 0) {
       c.fillStyle = "#ffcf7a";
-      c.font = "800 32px Cairo, Tahoma, sans-serif";
-      c.fillText("سلسلة " + App.toAr(D.daily.streak) + " يوم", W / 2, 1136);
+      c.font = "800 28px Cairo, Tahoma, sans-serif";
+      c.fillText("سلسلة " + ar(D.daily.streak) + " يوم", W / 2, 964);
     }
 
     // النص الصغير
     c.fillStyle = "rgba(233,238,252,.4)";
-    c.font = "600 28px Cairo, Tahoma, sans-serif";
-    c.fillText("mohamedelsayed16399-bit.github.io/typing-race-ar", W / 2, H - 96);
+    c.font = "600 24px Cairo, Tahoma, sans-serif";
+    c.fillText("mohamedelsayed16399-bit.github.io/typing-race-ar", W / 2, 1022);
 
     return cv.toDataURL("image/png");
+  };
+
+  // يتأكد إن خط Cairo محمّل قبل الرسم، وإلا الكانفس بيقع على خط تاني
+  App.readyFonts = function () {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.all([
+      document.fonts.load("900 300px Cairo", "123"),
+      document.fonts.load("800 42px Cairo", "سباق"),
+      document.fonts.load("700 30px Cairo", "سباق")
+    ]).then(function () {}, function () {});
+  };
+
+  // البطاقة كـ blob: أضمن للتنزيل على الموبايل من data URL طويل
+  App.shareCardBlob = function () {
+    var cv = App.$("#shareCanvas");
+    return new Promise(function (res, rej) {
+      if (!cv || !cv.toBlob) return rej(new Error("no canvas"));
+      cv.toBlob(function (b) { b ? res(b) : rej(new Error("no blob")); }, "image/png");
+    });
   };
 
   function roundRect(c, x, y, w, h, r) {
