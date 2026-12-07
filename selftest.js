@@ -294,6 +294,12 @@
       document.getElementById("countdown").hidden = true;
       App.__type(ro.target.slice(0, Math.round(ro.target.length * 0.4)));
       App.__race().startAt = performance.now() - 18000;
+    } else if (what === "unit8") {
+      App.startLesson("u8l3");
+      var r8 = App.__race();
+      document.getElementById("countdown").hidden = true;
+      App.__type(r8.target.slice(0, Math.round(r8.target.length * 0.45)));
+      App.__race().startAt = performance.now() - 15000;
     } else if (what === "unit7") {
       App.startLesson("u7l3");
       var r7 = App.__race();

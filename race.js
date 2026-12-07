@@ -848,7 +848,7 @@
             document.body.classList.remove("race-paused");
             focusInput();
           } },
-        { label: "اخرج وخسر السباق", onClick: quitRace }
+        { label: "اخرج", onClick: quitRace }
       ]);
     });
   };

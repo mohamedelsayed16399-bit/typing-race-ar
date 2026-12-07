@@ -435,7 +435,7 @@
               '<span class="lib-txt">' + esc(String(t).slice(0, 72)) + (t.length > 72 ? "…" : "") + "</span>" +
               '<span class="lib-meta">' + App.toAr(words) + " كلمة" + (done ? " · جربته قبل كده" : "") + "</span>" +
             "</button>" +
-            '<button class="lib-play" data-libplay="' + i + '" type="button">ابدأ</button>' +
+            '<button class="lib-play" data-libplay="' + i + '" type="button" aria-label="ابدأ هذا النص">▶</button>' +
           "</div>";
         }).join("")
       : '<div class="empty" style="padding:18px">لا نصوص في هذا المستوى.</div>';

@@ -711,3 +711,9 @@ body.light .lib-go{background:rgba(15,23,42,.03)}
 /* أيقونة زر الوضع الليلى (وغيرها من أيقونات .ico) */
 .ico svg{width:18px;height:18px;display:block}
 #themeIcon svg{width:18px;height:18px}
+
+/* الحالة الفارغة: تاخد نص الشاشة بدل ما تسيب فراغ تحتها */
+#statsEmpty{min-height:58vh;justify-content:center}
+/* زرار المكتبة: دايرة صغيرة بدل عمود فاضى */
+.lib-play{flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;border-radius:50%;
+  display:grid;place-items:center;font-size:.8rem;padding:0}
