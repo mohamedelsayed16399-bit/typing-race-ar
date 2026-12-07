@@ -457,6 +457,10 @@
     var ta = $("#type-input");
     if (!R.armed) { if (ta.value) ta.value = ""; return; }
     var v = ta.value;
+    /* لوحة الجهاز أو التصحيح التلقائي ممكن يحطّ تشكيل أو تطويل: نشيله قبل المقارنة
+       عشان «مَ» تتحسب «م»، ومحدش ياخد غلطة على حرف مش موجود في النص */
+    var vClean = v.replace(/[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g, "");
+    if (vClean !== v) { v = vClean; ta.value = v; }
     if (v.length > R.target.length) { v = v.slice(0, R.target.length); ta.value = v; }
     if (!v.length && !R.startAt) { paint(); return; }
 
