@@ -616,7 +616,7 @@ html[data-theme="light"] .wh-l{color:#b03a4a}
   .race-target{font-size:.64rem;padding:4px 8px}
   .combo{padding:2px 6px}
   .combo b{font-size:.78rem}
-  .combo span{display:none}
+  .combo span{display:inline;font-size:.52rem;opacity:.85}
 }
 
 /* شريط الرقم القياسي */
