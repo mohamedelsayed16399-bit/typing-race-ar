@@ -374,6 +374,16 @@ body.kb-open .app{padding-bottom:8px}
   .view-result .res-compare{margin-top:4px;font-size:.68rem}
   .result-actions{gap:6px}
   .result-actions .btn{padding:10px 14px}
+  /* الرئيسية على الشاشات القصيرة: زر «تابع» يبان من غير سكرول */
+  .hero{gap:10px;padding:14px}
+  .hero-text h1{font-size:1.15rem;margin-bottom:3px}
+  .hero-text p{font-size:.78rem;line-height:1.5}
+  .hero-stats{gap:7px}
+  .mini{padding:8px 6px}
+  .mini b{font-size:1.05rem}
+  .mini span{font-size:.62rem}
+  .continue-card{padding:11px 13px}
+  .cc-title{font-size:.88rem}
 }
 
 
