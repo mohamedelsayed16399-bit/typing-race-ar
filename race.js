@@ -816,6 +816,20 @@
     }
     $("#resAcc").textContent = App.toAr(run.acc) + "%";
     $("#resTime").textContent = App.toAr((run.ms / 1000).toFixed(1)) + "ث";
+    /* الدرس بيعرض وقت + دقة + حروف: الوقت بقى الرقم الكبير، فالمربع الجانبي
+       بيحوّل من الوقت لعدد الحروف. */
+    var tBox = sideBoxes[1];
+    if (tBox) {
+      var tB = tBox.querySelector("b"), tS = tBox.querySelector("span");
+      if (run.mode === "lesson") {
+        tBox.style.display = "";
+        if (tB) tB.textContent = App.toAr(run.chars || 0);
+        if (tS) tS.textContent = "حرفًا";
+      } else {
+        if (tB) tB.textContent = App.toAr((run.ms / 1000).toFixed(1)) + "ث";
+        if (tS) tS.textContent = "الوقت";
+      }
+    }
     $("#resName").textContent = (D.profile.name ? D.profile.name + " — " : "") + "سباق الكتابة";
 
     var stars = 0;
