@@ -655,6 +655,22 @@ html[data-theme="light"] .track.fast::after{opacity:.3;
 .re-lbl{font-size:.68rem;font-weight:800;color:var(--muted)}
 .re-chip{font-size:.72rem;font-weight:900;color:#f8a4ae;background:rgba(251,113,133,.14);
   border:1px solid rgba(251,113,133,.35);border-radius:8px;padding:1px 7px}
+/* قائمة الكلمات اللي غلط فيها: الصح ← اللي كتبه */
+.res-errors.re-list{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px}
+.re-head{display:flex;align-items:center;gap:6px;font-size:.74rem;font-weight:900;color:var(--muted)}
+.re-cnt{font-size:.66rem;font-weight:900;color:#f8a4ae;background:rgba(251,113,133,.14);
+  border:1px solid rgba(251,113,133,.35);border-radius:7px;padding:0 6px;min-width:20px;text-align:center}
+.re-rows{display:flex;flex-direction:column;gap:6px}
+.re-row{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:rgba(148,163,184,.08);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.re-exp{font-size:.92rem;font-weight:800;color:var(--text);overflow-wrap:anywhere}
+.re-arrow{font-size:.8rem;color:var(--muted);flex:0 0 auto}
+.re-typed{font-size:.9rem;font-weight:800;color:#f8a4ae;min-width:0;overflow-wrap:anywhere;text-align:left}
+.re-clean{font-size:.8rem;font-weight:800;color:#34d399;background:rgba(52,211,153,.1);
+  border:1px solid rgba(52,211,153,.3);border-radius:10px;padding:9px 12px;text-align:center}
+.re-drill{width:100%;min-height:44px}
+html[data-theme="light"] .re-typed{color:#b91c1c}
+html[data-theme="light"] .re-clean{color:#047857;background:rgba(4,120,87,.08);border-color:rgba(4,120,87,.3)}
 
 /* تباين الوضع النهاري للعناصر الجديدة */
 html[data-theme="light"] .combo{background:rgba(245,158,11,.2);border-color:rgba(180,120,10,.45);
