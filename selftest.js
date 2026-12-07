@@ -94,6 +94,12 @@
       ok("share card", !!url && url.length > 5000, url ? url.length : 0);
 
       App.nav("home");
+      App.toast("وسام جديد: تجربة", window.ACHIEVEMENTS[0].icon);
+      var tw = App.$("#toastWrap");
+      ok("toast icon is svg", !!(tw && tw.lastChild && tw.lastChild.querySelector("svg")),
+        tw && tw.lastChild ? tw.lastChild.textContent.slice(0, 24) : "none");
+      ok("level bar", ($("#lvlNum").textContent || "").length > 0 && $("#lvlBar").style.width !== "",
+        $("#lvlNum").textContent + "|" + $("#lvlBar").style.width);
       ok("no horizontal overflow", document.documentElement.scrollWidth <= window.innerWidth + 1,
         document.documentElement.scrollWidth + ">" + window.innerWidth);
 
@@ -166,12 +172,24 @@
       document.getElementById("countdown").hidden = true;
       App.__type(ru.target.slice(0, Math.round(ru.target.length * 0.18)));
       App.__race().startAt = performance.now() - 24000;
+    } else if (what === "timelast") {
+      App.startTimeAttack();
+      var rl = App.__race();
+      document.getElementById("countdown").hidden = true;
+      App.__type(rl.target.slice(0, Math.round(rl.target.length * 0.5)));
+      App.__race().startAt = performance.now() - 56500;
     } else if (what === "goals") {
       App.startQuick("easy");
       var rg = App.__race();
       document.getElementById("countdown").hidden = true;
       App.__type(rg.target);
       setTimeout(function () { App.nav("home"); window.scrollTo(0, 0); }, 300);
+    } else if (what === "lvl") {
+      App.D.xp = 430;
+      App.D.stats.bestWpm = 52;
+      App.D.stats.bestAcc = 97;
+      App.D.stats.finished = 14;
+      App.nav("home");
     } else if (what === "weakhome") {
       App.D.stats.keyErrors = { "\u0636": 9, "\u0638": 7, "\u063a": 5, "\u0621": 4 };
       App.D.stats.finished = 12;

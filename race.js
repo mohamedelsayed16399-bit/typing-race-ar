@@ -499,6 +499,16 @@
         var left = Math.max(0, R.limitMs - t);
         $("#raceTimer").textContent = App.fmtTime(left);
         $("#raceTimer").classList.toggle("low", left <= 10000);
+        if (left <= 5000 && left > 0) {
+          var sec = Math.ceil(left / 1000);
+          if (R.beepSec !== sec) {
+            R.beepSec = sec;
+            App.audio.count();
+            var tEl = $("#raceTimer");
+            tEl.classList.add("flash");
+            setTimeout(function () { tEl.classList.remove("flash"); }, 260);
+          }
+        }
         if (t >= R.limitMs) { finish(true); return; }
       } else {
         $("#raceTimer").textContent = App.fmtTime(t);

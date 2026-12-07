@@ -660,3 +660,15 @@ html[data-theme="light"] .wh-l{color:#b03a4a}
   background:transparent;color:var(--muted);font-size:.85rem;cursor:pointer}
 .mt-del:active{color:#f87171;border-color:rgba(248,113,113,.5)}
 body.light .own-area{background:rgba(15,23,42,.04)}
+
+/* ---------- شريط المستوى ---------- */
+.lvl-row{display:flex;flex-direction:column;gap:6px}
+.lvl-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.7rem;color:var(--muted);font-weight:700}
+.lvl-badge{display:inline-flex;align-items:center;gap:4px}
+.lvl-badge b{color:var(--cyan);font-size:.9rem;font-weight:900}
+.lvl-next{font-size:.66rem;text-align:left}
+.lvl-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.lvl-bar i{display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--cyan),var(--green));transition:width .5s ease}
+body.light .lvl-bar{background:rgba(15,23,42,.1)}
+.race-timer.flash{color:#fff;text-shadow:0 0 10px var(--red)}

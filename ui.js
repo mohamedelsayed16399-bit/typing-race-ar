@@ -45,6 +45,13 @@
     $("#homeBest").textContent = App.toAr(Math.round(D.stats.bestWpm));
     $("#homeAcc").textContent = App.toAr(Math.round(D.stats.bestAcc)) + "%";
     $("#homeRaces").textContent = App.toAr(D.stats.finished);
+    var lp = App.levelProgress ? App.levelProgress() : null;
+    if (lp) {
+      var ln = $("#lvlNum"), lnx = $("#lvlNext"), lb = $("#lvlBar");
+      if (ln) ln.textContent = App.toAr(lvl);
+      if (lnx) lnx.textContent = lp.next > 0 ? "باقي " + App.toAr(lp.next) + " نقطة للمستوى " + App.toAr(lvl + 1) : "أعلى مستوى";
+      if (lb) lb.style.width = Math.round(lp.pct) + "%";
+    }
     $("#streakVal").textContent = App.toAr(D.daily.streak);
     $("#dsStreak").textContent = App.toAr(D.daily.streak);
 

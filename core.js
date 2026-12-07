@@ -209,13 +209,15 @@
     el.className = "toast";
     var icSpan = document.createElement("span");
     icSpan.className = "t-ico";
-    if (window.TICO && window.TICO[icon]) icSpan.innerHTML = window.ico(window.TICO[icon]);
+    if (icon && /^\s*</.test(String(icon))) icSpan.innerHTML = String(icon);
+    else if (window.TICO && window.TICO[icon]) icSpan.innerHTML = window.ico(window.TICO[icon]);
     else icSpan.textContent = icon || "";
     var txSpan = document.createElement("span");
     txSpan.textContent = text;
     el.appendChild(icSpan);
     el.appendChild(txSpan);
     wrap.appendChild(el);
+    while (wrap.children.length > 3) wrap.removeChild(wrap.firstChild);
     setTimeout(function () {
       el.style.transition = "opacity .35s, transform .35s";
       el.style.opacity = "0";
