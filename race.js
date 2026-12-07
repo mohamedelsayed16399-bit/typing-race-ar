@@ -797,6 +797,8 @@
     App.lastRun = run;
     var D = App.D;
     $("#resMode").textContent = run.mode === "lesson" ? "درس — " + run.title : run.title;
+    var againBtn = $("#btnAgain");
+    if (againBtn) againBtn.textContent = run.mode === "lesson" ? "أعد الدرس" : "أعد السباق";
     $("#resDate").textContent = new Date(run.date).toLocaleDateString("ar-EG", { day: "numeric", month: "long" });
     var shortRun = !!run.short || run.mode === "lesson";
     var wpmSpan = $("#resWpm").parentNode.querySelector("span");
