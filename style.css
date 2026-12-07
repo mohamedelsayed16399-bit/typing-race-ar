@@ -819,7 +819,7 @@ html[data-theme="light"] .re-chip-w{color:#0e7490;background:rgba(8,145,178,.1);
 html[data-theme="light"] .continue-card.cc-hero{background:linear-gradient(120deg, rgba(8,145,178,.14), rgba(255,255,255,.6));border-color:rgba(8,145,178,.45)}
 
 /* شاشة النتيجة تاخد الشاشة بدل الفراغ */
-.view-result.active{display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:calc(var(--vvh,100dvh) - 150px);padding-bottom:18px}
+.view-result.active{display:flex;flex-direction:column;justify-content:flex-start;gap:10px;min-height:calc(var(--vvh,100dvh) - 150px);padding-bottom:18px}
 
 /* زر لوحة الحروف في الشريط العلوي (٤٤×٤٤ جنب X) بدل ما ياخد صف تحت */
 .kb-top{display:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;
