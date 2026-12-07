@@ -273,6 +273,9 @@
       App.__race().startAt = performance.now() - 40000;
       App.__finishNow();
       window.scrollTo(0, 0);
+    } else if (what === "units") {
+      App.nav("lessons");
+      document.title = "UNITS n=" + document.querySelectorAll(".unit-card, .unit").length;
     } else if (what === "weakhome") {
       App.D.stats.keyErrors = { "\u0636": 9, "\u0638": 7, "\u063a": 5, "\u0621": 4 };
       App.D.stats.finished = 12;
