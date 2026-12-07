@@ -354,19 +354,30 @@ body.kb-open .kb-toggle{margin-top:6px;padding:7px}
 body.kb-open .app{padding-bottom:8px}
 /* لوحة الحروف مفتوحة: نصّ ٣ سطور وكارت أصغر عشان اللوحة تبان كاملة فوق */
 body.kb-on .view-race .race-top{margin:2px 0 6px}
-body.kb-on .view-race .race-stats{margin-bottom:8px;gap:6px}
-body.kb-on .view-race .rs{padding:6px 4px}
-body.kb-on .view-race .rs b{font-size:.95rem}
+/* الأرقام بتفضل موجودة لكن في سطر واحد رفيع (~٢٤ بكسل) بدل ثلاث كروت */
+body.kb-on .view-race .race-stats{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+  gap:0;margin:0 0 7px;min-height:24px}
+body.kb-on .view-race .rs{background:none;border:0;border-radius:0;padding:0;min-height:0;
+  flex-direction:row;align-items:baseline;gap:3px}
+body.kb-on .view-race .rs b{font-size:.82rem}
 body.kb-on .view-race .rs span{font-size:.58rem}
+body.kb-on .view-race .rs + .rs::before{content:"·";margin:0 7px;color:var(--muted);font-weight:900}
 /* على الشاشات القصيرة: الأرقام تتنحّى لما اللوحة مفتوحة عشان كل المفاتيح تبان */
-@media (max-height:700px){
-  body.kb-on .view-race .race-stats{display:none}
-  body.kb-on .view-race .race-goal-row:empty{display:none}
-  body.kb-on .view-race .type-text{max-height:calc(1.8em * 4 + 8px)}
-}
 body.kb-on .view-race .type-wrap{padding:9px 12px;min-height:0;flex:0 0 auto}
-body.kb-on .view-race .type-text{line-height:1.8;max-height:calc(1.8em * 3 + 8px)}
+body.kb-on .view-race .type-text{line-height:1.8;max-height:calc(1.8em * 3)}
 body.kb-on .view-race .kb{margin-top:8px}
+@media (max-height:700px){
+  body.kb-on .view-race .race-goal-row:empty{display:none}
+  body.kb-on .view-race .race-top{margin:0 0 4px}
+  body.kb-on .view-race .combo-row{margin:0}
+  body.kb-on .view-race .race-stats{min-height:22px;margin:0 0 5px}
+  body.kb-on .view-race .rs b{font-size:.78rem}
+  body.kb-on .view-race .rs span{font-size:.55rem}
+  body.kb-on .view-race .type-wrap{padding:6px 12px;min-height:0}
+  body.kb-on .view-race .type-text{line-height:1.7;max-height:calc(1.7em * 3)}
+  body.kb-on .view-race .kb{gap:3px;margin-top:5px}
+  body.kb-on .app{padding-bottom:4px}
+}
 
 /* شاشات قصيرة (آيفون SE وأمثاله): السباق كله يبان من غير قصّ */
 @media (max-height:700px) and (min-width:1px){
@@ -376,7 +387,7 @@ body.kb-on .view-race .kb{margin-top:8px}
   .view-race .rs{padding:7px 4px}
   .view-race .rs b{font-size:1rem}
   .view-race .type-wrap{padding:10px 14px;min-height:110px}
-  .view-race .type-text{line-height:1.72;max-height:calc(1.72em * 5 + 8px)}
+  .view-race .type-text{line-height:1.72;max-height:calc(1.72em * 5)}
   .view-race .kb-toggle{margin-top:6px;padding:7px}
   .view-race .race-hint{margin-top:6px;font-size:.66rem}
   /* شاشة النتيجة على الشاشات القصيرة: الكارت والأزرار يبانوا كلهم فوق شريط التنقّل */
@@ -791,3 +802,11 @@ html[data-theme="light"] .continue-card.cc-hero{background:linear-gradient(120de
 
 /* شاشة النتيجة تاخد الشاشة بدل الفراغ */
 .view-result.active{display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:calc(var(--vvh,100dvh) - 150px);padding-bottom:18px}
+
+/* زر لوحة الحروف في الشريط العلوي (٤٤×٤٤ جنب X) بدل ما ياخد صف تحت */
+.kb-top{display:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;
+  border-radius:12px;flex:0 0 auto;color:var(--muted)}
+.kb-top svg{width:20px;height:20px}
+.kb-top[aria-pressed="true"]{color:var(--cyan);border-color:rgba(34,211,238,.45);background:rgba(34,211,238,.12)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:600px){ .kb-top{display:flex} }
