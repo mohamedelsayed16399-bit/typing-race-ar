@@ -395,17 +395,21 @@
     // النوع والسلسلة
     c.fillStyle = "rgba(233,238,252,.72)";
     c.font = "700 30px Cairo, Tahoma, sans-serif";
-    c.fillText(run.title || "سباق سريع", W / 2, 922);
+    c.fillText(run.title || "سباق سريع", W / 2, 916);
     if (D.daily.streak > 0) {
       c.fillStyle = "#ffcf7a";
       c.font = "800 28px Cairo, Tahoma, sans-serif";
-      c.fillText("سلسلة " + ar(D.daily.streak) + " يوم", W / 2, 964);
+      c.fillText("سلسلة " + ar(D.daily.streak) + " يوم", W / 2, 958);
     }
 
-    // النص الصغير
-    c.fillStyle = "rgba(233,238,252,.4)";
-    c.font = "600 24px Cairo, Tahoma, sans-serif";
-    c.fillText("mohamedelsayed16399-bit.github.io/typing-race-ar", W / 2, 1022);
+    // اللينك: شريحة واضحة ومقروءة
+    c.fillStyle = "rgba(34,211,238,.14)";
+    roundRect(c, W / 2 - 420, 986, 840, 62, 31); c.fill();
+    c.strokeStyle = "rgba(34,211,238,.45)"; c.lineWidth = 2;
+    roundRect(c, W / 2 - 420, 986, 840, 62, 31); c.stroke();
+    c.fillStyle = "#b6f0fa";
+    c.font = "800 30px Cairo, Tahoma, sans-serif";
+    c.fillText("mohamedelsayed16399-bit.github.io/typing-race-ar", W / 2, 1028);
 
     return cv.toDataURL("image/png");
   };
