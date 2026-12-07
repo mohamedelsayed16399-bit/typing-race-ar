@@ -43,13 +43,18 @@
     var seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
     var rnd = App.rng(seed);
     var n = diff === "hard" ? 1 : (diff === "easy" ? 2 : 2);
-    var parts = [], used = {};
-    for (var i = 0; i < n; i++) {
+    /* الطول بيحدده القياس: أي سباق لازم يبقى ٣٠ كلمة على الأقل،
+       عشان أسرع لاعب (١٥٠ ك/د) ياخده في ١٢ ثانية على الأقل،
+       وكلمة/دقيقة تفضل رقم بيتقارن في كل المستويات. */
+    var MIN_WORDS = 30;
+    var parts = [], used = {}, words = 0;
+    for (var i = 0; (i < n || words < MIN_WORDS) && parts.length < 20; i++) {
       var k = Math.floor(rnd() * pool.length);
       var guard = 0;
       while (used[k] && guard++ < 20) k = Math.floor(rnd() * pool.length);
       used[k] = 1;
       parts.push(pool[k]);
+      words += pool[k].trim().split(/\s+/).length;
       seen[App.hash(pool[k])] = 1;
     }
     App.D.seen = seen;
@@ -649,7 +654,7 @@
     /* حماية من القياس المستحيل: لصق أو اقتراحات كيبورد بتحقن نص كامل في لحظة،
        فالناتج بيطلع رقم مش بشري. ده خطأ قياس مش نتيجة: مش بيتحفظ ومفيش بطاقة. */
     var cps = chars / Math.max(0.001, dur / 1000);
-    if (cps > 12 || wpm > 200 || dur < 1000) {
+    if (cps > 13 || wpm > 200 || dur < 1000) {
       R.done = true;
       App.toast("الجولة مش محسوبة — السرعة مش منطقية. اكتب النص بإيدك", "⚠️");
       setTimeout(function () { App.nav("home"); }, 60);
