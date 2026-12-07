@@ -82,7 +82,7 @@ html[data-theme="light"] .topbar{background:linear-gradient(180deg, rgba(238,242
 .icon-btn:active{transform:scale(.94)}
 
 /* ===== العرض العام ===== */
-.main{flex:1;padding-top:6px}
+.main{flex:1;padding-top:6px;padding-bottom:calc(62px + 8px + env(safe-area-inset-bottom, 0px))}
 .view{display:none;animation:fade .28s ease}
 .view.active{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
