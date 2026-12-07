@@ -16,6 +16,12 @@
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
+  "share_target": {
+    "action": "./index.html",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": { "title": "title", "text": "text", "url": "url" }
+  },
   "shortcuts": [
     { "name": "سباق سريع", "short_name": "سباق", "url": "./index.html?go=quick" },
     { "name": "تحدي اليوم", "short_name": "تحدي", "url": "./index.html?go=daily" }
