@@ -1,7 +1,7 @@
 /* سباق الكتابة — عامل الخدمة (عمل بلا إنترنت) */
-var CACHE = "sabaaq-v2.4.8";
+var CACHE = "sabaaq-v2.4.9";
 const PREFIX = 'sabaaq-';
-const LEGACY = ['sabaaq-v2.4.7', 'sabaaq-v2.4.6', 'sabaaq-v2.4.5', 'sabaaq-v2.4.4', 'sabaaq-v2.4.3', 'sabaaq-v2.4.2', 'sabaaq-v2.4.1', 'typing-race-ar-v3'];
+const LEGACY = ['sabaaq-v2.4.8', 'sabaaq-v2.4.7', 'sabaaq-v2.4.6', 'sabaaq-v2.4.5', 'sabaaq-v2.4.4', 'sabaaq-v2.4.3', 'sabaaq-v2.4.2', 'sabaaq-v2.4.1', 'typing-race-ar-v3'];
 function isOwnCache(k) { return (k.startsWith(PREFIX) || LEGACY.indexOf(k) !== -1) && k !== CACHE; }
 var ASSETS = [
   "./",
