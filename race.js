@@ -653,8 +653,14 @@
     var acc = R.keystrokes ? Math.round(((R.keystrokes - R.errors) / R.keystrokes) * 100) : 100;
     /* حماية من القياس المستحيل: لصق أو اقتراحات كيبورد بتحقن نص كامل في لحظة،
        فالناتج بيطلع رقم مش بشري. ده خطأ قياس مش نتيجة: مش بيتحفظ ومفيش بطاقة. */
+    /* الرفض بشرطين مع بعض، مش برقم سرعة لوحده:
+       - سرعة فوق ٢٠٠ مهما كانت المدة (مستحيل لبني آدم)
+       - مدة أقل من ثانية مهما كانت السرعة (مفيش حد بيكتب في أقل من ثانية)
+       - سرعة عالية في مدة قصيرة (أقل من ٥ ثواني + أكثر من ١٣ حرف/ث) = نص محقون
+       لاعب ١٧٣ ك/د في سباق ٢٠ ثانية مش مرفوض: دي مدة كفاية، والرقم ممكن لبني آدم */
     var cps = chars / Math.max(0.001, dur / 1000);
-    if (cps > 13 || wpm > 200 || dur < 1000) {
+    var burst = dur < 5000 && cps > 13;
+    if (wpm > 200 || dur < 1000 || burst) {
       R.done = true;
       App.toast("الجولة مش محسوبة — السرعة مش منطقية. اكتب النص بإيدك", "⚠️");
       setTimeout(function () { App.nav("home"); }, 60);
@@ -790,9 +796,9 @@
   function showResult(run) {
     App.lastRun = run;
     var D = App.D;
-    $("#resMode").textContent = run.title;
+    $("#resMode").textContent = run.mode === "lesson" ? "درس — " + run.title : run.title;
     $("#resDate").textContent = new Date(run.date).toLocaleDateString("ar-EG", { day: "numeric", month: "long" });
-    var shortRun = !!run.short;
+    var shortRun = !!run.short || run.mode === "lesson";
     var wpmSpan = $("#resWpm").parentNode.querySelector("span");
     var sideBoxes = document.querySelectorAll("#view-result .res-side > div");
     if (shortRun) {
@@ -832,7 +838,7 @@
     if (run.mode === "time") flags.push({ t: "٦٠ ثانية · " + App.toAr(run.words || 0) + " كلمة", gold: true });
     if (run.mode === "lesson" && stars === 3) flags.push({ t: "درس متقن" });
     if (run.mode === "lesson" && R && R.targetWpm && run.wpm >= R.targetWpm && stars < 3) flags.push({ t: "تجاوزت الهدف" });
-    if (shortRun) flags.push({ t: "جولة قصيرة — الوقت والدقة بس" });
+    if (run.short) flags.push({ t: "جولة قصيرة — الوقت والدقة بس" });
     $("#resFlags").innerHTML = flags.map(function (f) {
       return '<span class="flag' + (f.gold ? " gold" : "") + '">' + f.t + "</span>";
     }).join("");
