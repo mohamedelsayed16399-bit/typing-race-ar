@@ -371,12 +371,12 @@
     c.fillText(line, W / 2, 470);
     c.fillStyle = "rgba(233,238,252,.6)";
     c.font = "800 34px Cairo, Tahoma, sans-serif";
-    c.fillText("كلمة في الدقيقة", W / 2, 556);
+    c.fillText("كلمة في الدقيقة", W / 2, 540);
 
     // سطر الطلب
     c.fillStyle = "#ffcf7a";
     c.font = "900 46px Cairo, Tahoma, sans-serif";
-    c.fillText("تقدر تجيب أكتر؟", W / 2, 600);
+    c.fillText("تقدر تجيب أكتر؟", W / 2, 604);
 
     // اللينك في شريحة مقروءة
     c.fillStyle = "rgba(34,211,238,.14)";
