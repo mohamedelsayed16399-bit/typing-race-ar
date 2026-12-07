@@ -842,20 +842,28 @@
     $("#btnShare").addEventListener("click", function () {
       var run = App.lastRun;
       if (!run) return;
-      var url = App.drawShareCard(run);
-      if (!url) { App.toast("تعذّر إنشاء البطاقة", "⚠️"); return; }
-      $("#shareImg").src = url;
-      $("#shareDownload").href = url;
-      $("#shareDownload").download = "sabaaq-" + run.wpm + "wpm.png";
-      $("#sharePreview").hidden = false;
-      App.shareUrl = url;
-      $("#sharePreview").scrollIntoView({ behavior: "smooth", block: "center" });
+      App.readyFonts().then(function () {
+        var url = App.drawShareCard(run);
+        if (!url) { App.toast("تعذّر إنشاء البطاقة", "⚠️"); return; }
+        App.shareUrl = url;
+        var a = $("#shareDownload"), img = $("#shareImg");
+        img.src = url;
+        a.href = url;
+        a.download = "sabaaq-" + run.wpm + "wpm.png";
+        $("#sharePreview").hidden = false;
+        $("#sharePreview").scrollIntoView({ behavior: "smooth", block: "center" });
+        return App.shareCardBlob().then(function (blob) {
+          if (App.shareBlobUrl) { try { URL.revokeObjectURL(App.shareBlobUrl); } catch (e) {} }
+          App.shareBlobUrl = URL.createObjectURL(blob);
+          a.href = App.shareBlobUrl;
+        });
+      }).catch(function () { App.toast("تعذّر تجهيز الصورة للتنزيل", "⚠️"); });
     });
 
     $("#shareNative").addEventListener("click", function () {
       if (!App.shareUrl) return;
       if (navigator.canShare && window.File) {
-        fetch(App.shareUrl).then(function (r) { return r.blob(); }).then(function (blob) {
+        fetch(App.shareBlobUrl || App.shareUrl).then(function (r) { return r.blob(); }).then(function (blob) {
           var file = new File([blob], "sabaaq-result.png", { type: "image/png" });
           if (navigator.canShare({ files: [file] })) {
             navigator.share({ files: [file], title: "سباق الكتابة", text: App.shareText() });
