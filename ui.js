@@ -78,6 +78,42 @@
     var td = $("#tileDaily");
     if (td) td.classList.toggle("tile-wide", isNew);
 
+    // تحدي الأسبوع
+    var wkK = "weekly:" + App.weekKey();
+    var wkBest2 = 0;
+    (D.history || []).forEach(function (h) { if (h && h.key === wkK && h.wpm > wkBest2) wkBest2 = h.wpm; });
+    var wd = $("#weeklyDesc");
+    if (wd) wd.textContent = wkBest2 ? "أفضل جولة عندك: " + App.toAr(Math.round(wkBest2)) + " كلمة/د" : "نص جديد كل أسبوع";
+
+    // تنبيه الغياب: ٧ أيام أو أكتر من غير جولة
+    var awayEl = $("#awayCard");
+    if (!awayEl) {
+      awayEl = document.createElement("div");
+      awayEl.id = "awayCard";
+      awayEl.className = "card continue-card";
+      awayEl.hidden = true;
+      awayEl.innerHTML = '<div class="cc-left"><span class="cc-label">وحشتنا</span>' +
+        '<span class="cc-title" id="awayTitle">—</span></div>' +
+        '<button class="btn btn-sm" id="awayBtn" type="button">جولة دقيقة</button>';
+      var qg = document.querySelector("#view-home .quick-grid");
+      var hv = $("#view-home");
+      if (qg && qg.parentNode) qg.parentNode.insertBefore(awayEl, qg);
+      else if (hv) hv.appendChild(awayEl);
+      var ab = $("#awayBtn");
+      if (ab) ab.addEventListener("click", function () { App.startQuick(App.D.settings.diff || "medium"); });
+    }
+    var lastTs = 0;
+    (D.history || []).forEach(function (h) { if (h && h.date > lastTs) lastTs = h.date; });
+    var awayDays = lastTs ? Math.floor((Date.now() - lastTs) / 86400000) : 0;
+    if (awayEl) {
+      var showAway = lastTs > 0 && awayDays >= 7 && (D.stats.finished || 0) > 0;
+      awayEl.hidden = !showAway;
+      if (showAway) {
+        var at = $("#awayTitle");
+        if (at) at.textContent = "بقالك " + App.toAr(awayDays) + " يوم من غير جولة — جولة دقيقة ترجّعك";
+      }
+    }
+
     var doneToday = D.daily.last === App.todayKey();
     $("#dailyDesc").textContent = doneToday ? "أكملت تحدي اليوم ✓ — عد غدًا" : "نص واحد لكل الناس اليوم";
     $("#dsSub").textContent = doneToday
@@ -512,6 +548,87 @@
     $("#setGhost").checked = !!D.settings.ghost;
     $("#setFont").value = D.settings.font || 1;
     $("#setLight").checked = !!D.settings.light;
+
+    // تذكير يومي
+    var rc = $("#remindCard");
+    if (!rc) {
+      rc = document.createElement("div");
+      rc.className = "card";
+      rc.id = "remindCard";
+      rc.innerHTML = '<h3 class="card-h">تذكير يومي</h3>' +
+        '<label class="row"><span>تذكير واحد في اليوم</span><input id="setRemind" type="checkbox" class="switch" /></label>' +
+        '<label class="row"><span>وقت التذكير</span><input id="setRemindAt" class="input" type="time" value="20:00" /></label>' +
+        '<p class="muted">التذكير يظهر من المتصفح لو التطبيق مفتوح، أو أول ما تفتحه بعد الوقت اللي تختاره. مفيش أي إرسال لأي سيرفر.</p>';
+      var sc2 = document.querySelector("#view-settings .settings-card");
+      if (sc2 && sc2.parentNode) sc2.parentNode.insertBefore(rc, sc2.nextSibling);
+      else $("#view-settings").appendChild(rc);
+      var cbR = $("#setRemind"), tR = $("#setRemindAt");
+      cbR.addEventListener("change", function () {
+        var d = App.D;
+        d.settings.remind = d.settings.remind || { at: "20:00", last: "" };
+        d.settings.remind.on = cbR.checked;
+        if (!cbR.checked) d.settings.remind.last = "";
+        App.save();
+        if (cbR.checked) App.askNotify();
+        App.audio.click();
+      });
+      tR.addEventListener("change", function () {
+        var d = App.D;
+        d.settings.remind = d.settings.remind || { on: false, last: "" };
+        d.settings.remind.at = tR.value || "20:00";
+        App.save();
+      });
+    }
+    var rm = D.settings.remind || {};
+    var rcb = $("#setRemind"), rtb = $("#setRemindAt");
+    if (rcb) rcb.checked = !!rm.on;
+    if (rtb) rtb.value = rm.at || "20:00";
+  };
+
+  /* ---------- التذكير ---------- */
+  App.askNotify = function () {
+    try {
+      if (!("Notification" in window)) { App.toast("المتصفح ده مش بيدعم التذكير", "⏰"); return; }
+      if (Notification.permission === "granted") return;
+      if (Notification.permission === "denied") { App.toast("التذكير مقفول من إعدادات المتصفح", "⏰"); return; }
+      Notification.requestPermission();
+    } catch (e) {}
+  };
+
+  App.notify = function (title, body) {
+    var shown = false;
+    try {
+      if ("Notification" in window && Notification.permission === "granted" &&
+          "serviceWorker" in navigator && navigator.serviceWorker.ready) {
+        navigator.serviceWorker.ready.then(function (reg) {
+          if (reg && reg.showNotification) {
+            reg.showNotification(title, {
+              body: body, icon: "icon-192.png", badge: "icon-192.png",
+              tag: "daily-reminder", lang: "ar", dir: "rtl", data: { url: "./index.html" }
+            });
+          }
+        }).catch(function () {});
+        shown = true;
+      }
+    } catch (e) {}
+    if (!shown) App.toast(title, "⏰");
+    return shown;
+  };
+
+  App.reminderCheck = function () {
+    var D2 = App.D;
+    var r = D2.settings.remind || {};
+    if (!r.on) return false;
+    var today = App.todayKey();
+    if (r.last === today) return false;
+    if (D2.daily.last === today) return false; // سبق النهاردة
+    var now = new Date();
+    var hm = (now.getHours() < 10 ? "0" : "") + now.getHours() + ":" + (now.getMinutes() < 10 ? "0" : "") + now.getMinutes();
+    if (hm < (r.at || "20:00")) return false;
+    r.last = today;
+    App.save();
+    App.notify("جولة واحدة النهاردة", "دقيقة واحدة تحافظ على سلسلتك وتحرّك مستواك.");
+    return true;
   };
 
   App.applySettings = function () {
@@ -673,6 +790,8 @@
           App.startDaily();
         } else if (go === "time") {
           App.startTimeAttack();
+        } else if (go === "weekly") {
+          App.startWeekly();
         } else {
           App.nav(go);
         }
