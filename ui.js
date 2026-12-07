@@ -366,7 +366,7 @@
         return '<div class="lp-row">' +
           '<span class="lp-name">' + n[1] + "</span>" +
           '<span class="lp-bar"><i style="width:' + pct + '%"></i></span>' +
-          '<span class="lp-num">' + App.toAr(done) + " من " + App.toAr(arr.length) + "</span>" +
+          '<span class="lp-num">خلّصت ' + App.toAr(done) + " من " + App.toAr(arr.length) + " نص</span>" +
           "</div>";
       }).join("");
     }
