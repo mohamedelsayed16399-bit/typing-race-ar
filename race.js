@@ -842,17 +842,19 @@
       }).filter(function (o) { return o.e > 0; })
         .sort(function (a, b) { return b.e - a.e; }).slice(0, 5);
       wkEl.hidden = false;
+      var drillNote = (run.mode === "drill")
+        ? '<div class="re-clean re-drillnote">خلصت التدريب ✓ — الكلمة مش بتتشال بالتدريب. اكتبها صح ٣ مرات في سباق عادي وهيختفي.</div>'
+        : "";
       if (wkList.length) {
-        wkEl.innerHTML = '<div class="re-head">الكلمات اللي بتغلط فيها</div>' +
+        wkEl.innerHTML = drillNote + '<div class="re-head">الكلمات اللي بتغلط فيها</div>' +
           '<div class="re-rows">' + wkList.map(function (o) {
             return '<div class="re-row"><span class="re-word"><span class="re-exp">' + o.w + "</span>" +
               (o.typed ? '<span class="re-sub">كتبت: ' + o.typed + "</span>" : "") + "</span>" +
               '<span class="re-times">×' + App.toAr(o.e) + "</span></div>";
           }).join("") + "</div>" +
-          '<button class="btn btn-primary btn-sm re-drill" id="btnRepeatDrill" type="button">تدرّب على اللي بتغلط فيه</button>' +
-          '<div class="re-note">التدريب مش بيشيل الكلمة — لازم تكتبها صح في السباق</div>';
+          '<button class="btn btn-primary btn-sm re-drill" id="btnRepeatDrill" type="button">تدرّب على اللي بتغلط فيه</button>';
       } else {
-        wkEl.innerHTML = '<div class="re-clean">' +
+        wkEl.innerHTML = drillNote + '<div class="re-clean">' +
           ((R && R.errors) ? "مفيش كلمات متكررة — تمام" : "جولة نضيفة — مفيش ولا غلطة") + "</div>";
       }
     }
